@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07396b"><meta name="apple-mobile-web-app-title" content="יוצאים לדרך">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>יוצאים לדרך</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--deep:#07396b;--night:#04264a;--blue:#0f6fc6;--turq:#12b5b8;--pale:#dff6f7;--ink:#062c52;--jam:#e2483d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--deep);color:var(--ink);font:16px/1.4 Rubik,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}
+button,input,a{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer;border:0}
+h2,p{margin:0}h2{font-size:22px;line-height:1.2}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#wrap{position:relative;flex:1;min-height:0;background:#eaf6f8}#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:11px}
+#top{position:absolute;z-index:2;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:grid;gap:8px}
+#find{display:flex;gap:8px}
+#q{flex:1;height:54px;border:0;border-radius:18px;padding:0 18px;font-size:17px;background:#fff;box-shadow:0 3px 14px #04264a40}
+#q::placeholder{color:#4d6c88;opacity:1}
+.rnd{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:#fff;box-shadow:0 3px 14px #04264a40;flex:none}
+#find .rnd{background:var(--turq);color:var(--night)}
+#side{position:absolute;z-index:2;left:12px;bottom:34px;display:grid;gap:10px}
+#turn{display:flex;align-items:center;gap:16px;background:var(--deep);color:#fff;border-radius:22px;padding:14px 18px;box-shadow:0 3px 14px #04264a60}
+#turn svg{width:58px;height:58px;stroke-width:2.6;color:#7fe3e6;flex:none}
+#td{font-size:32px;font-weight:700;line-height:1.05}#tt{font-size:18px;font-weight:500;overflow-wrap:anywhere}
+#msg{justify-self:center;background:var(--night);color:#fff;border-radius:14px;padding:9px 16px;font-weight:500;text-align:center}
+#list{background:#fff;border-radius:18px;overflow:auto;max-height:46vh;box-shadow:0 3px 14px #04264a40}
+.res{display:flex;align-items:center;border-bottom:1px solid var(--pale)}.res>button{background:none;min-height:58px}
+.res .goo{flex:1;text-align:start;padding:9px 16px}.res b{display:block}.res small{font-size:14px;color:#3b5c7a}.res .sv{padding:0 16px;color:#0a7f8a;font-weight:700}
+#panel{background:var(--deep);color:#fff;padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.tiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.tile{flex:1 0 104px;min-height:72px;border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;align-items:start;justify-content:space-between;font-weight:700;text-align:start;background:var(--blue);color:#fff}
+.tile:nth-child(even){background:var(--turq);color:var(--night)}.tile.e{outline:2px dashed #fff;outline-offset:-4px}
+.eta{display:flex;align-items:center;gap:12px}.eta>div{flex:1}.eta b{font-size:28px;line-height:1.1;display:block}
+.btn{min-height:54px;padding:0 22px;border-radius:18px;font-weight:700;background:var(--turq);color:var(--night);display:grid;place-items:center;text-decoration:none}
+.btn.q{background:#ffffff24;color:#fff}.row{display:flex;gap:8px}.row>*{flex:1}
+.rt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-radius:16px;padding:8px 16px;background:#ffffff1c;color:#fff;text-align:start}
+.rt[aria-pressed=true]{background:#fff;color:var(--ink)}.rt b{font-size:20px}#rts{display:grid;gap:8px}
+#player{display:flex;align-items:center;gap:10px;background:var(--pale);color:var(--ink);border-radius:20px;padding:9px}
+#cover{width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--turq);flex:none}
+#song{flex:1;background:none;text-align:start;padding:0;min-height:54px}#song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .c{width:46px;height:54px;border-radius:14px;background:none;display:grid;place-items:center}#pp{background:var(--deep)!important;color:#fff;width:54px!important}
+#player svg{fill:currentColor;stroke-width:1.6}
+dialog{border:0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:26px 26px 0 0;color:var(--ink);background:#fff}
+dialog::backdrop{background:#04264acc}
+dialog .box{display:grid;gap:12px}dialog label{display:grid;gap:5px;font-weight:500}dialog input{height:52px;border:0;border-radius:14px;background:var(--pale);padding:0 14px;width:100%;direction:ltr;text-align:left}
+dialog .btn.q{background:var(--pale);color:var(--ink)}dialog p{font-size:15px}dialog a:not(.btn){color:#07569c;font-weight:500}
+code{display:block;direction:ltr;text-align:left;background:var(--pale);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all}
+.me{width:34px;height:34px}.me svg{width:34px;height:34px;display:block}
+@media(orientation:landscape) and (max-height:560px){body{flex-direction:row}#panel{width:340px;align-content:end;overflow:auto;padding-inline-start:calc(14px + env(safe-area-inset-right))}}
+</style></head><body>
+<div id="wrap"><div id="map" dir="ltr"></div>
+<div id="top">
+<form id="find"><input id="q" aria-label="לאן נוסעים?" placeholder="לאן נוסעים?" autocomplete="off" enterkeyhint="search"><button class="rnd" aria-label="חיפוש"><svg class="i" viewBox="0 0 32 32"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg></button></form>
+<div id="turn" hidden><svg class="i" id="arrow" viewBox="0 0 32 32"></svg><div><div id="td"></div><div id="tt"></div></div></div>
+<div id="msg" role="status" hidden></div><div id="list" hidden></div></div>
+<div id="side"><button class="rnd" id="set" aria-label="הגדרות"><svg class="i" viewBox="0 0 32 32"><path d="M5 10h12M23 10h4M5 22h4M15 22h12"/><circle cx="20" cy="10" r="3"/><circle cx="12" cy="22" r="3"/></svg></button>
+<button class="rnd" id="snd" aria-label="הוראות קוליות" aria-pressed="true"></button>
+<button class="rnd" id="loc" aria-label="המיקום שלי"><svg class="i" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5"/></svg></button></div></div>
+<div id="panel">
+<div id="idle" class="tiles"></div>
+<div id="prev" hidden style="display:grid;gap:10px"><h2 id="pn"></h2><div id="rts"></div><div class="row"><button class="btn" id="start">יוצאים</button><button class="btn q" id="sim">הדגמה</button><a class="btn q" id="wz" target="_blank" rel="noopener">בוויז</a></div><button class="btn q" id="back">ביטול</button></div>
+<div id="nav" class="eta" hidden><div><b id="arr"></b><span id="left"></span></div><button class="btn q" id="stop">סיום</button></div>
+<div id="player"><img id="cover" alt="" hidden><button id="song"><b id="s1"></b><span id="s2"></span></button><div class="row" id="ctl" dir="ltr" hidden style="flex:none;gap:2px"><button class="c" id="pv" aria-label="השיר הקודם"><svg class="i" viewBox="0 0 32 32"><path d="M24 8v16L12 16zM8 8v16"/></svg></button><button class="c" id="pp" aria-label="נגן או עצור"></button><button class="c" id="nx" aria-label="השיר הבא"><svg class="i" viewBox="0 0 32 32"><path d="M8 8v16l12-8zM24 8v16"/></svg></button></div></div>
+</div>
+<dialog id="ds" aria-labelledby="dh"><div class="box"><h2 id="dh">חיבורים</h2>
+<label for="tk">מפתח TomTom (מסלולים ופקקים)</label><input id="tk" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>מקבלים אותו בחינם אחרי הרשמה ב־<a href="https://developer.tomtom.com" target="_blank" rel="noopener">developer.tomtom.com</a>.</p>
+<label for="sc">Client ID של ספוטיפיי</label><input id="sc" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>יוצרים אפליקציה ב־<a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com</a>, ומדביקים שם את הכתובת הזו בשדה Redirect URI:</p><code id="ru"></code>
+<p>המפתחות נשמרים רק במכשיר הזה. לא מזינים כאן Client Secret או סיסמה.</p>
+<div class="row"><button class="btn" id="ok">שמירה</button><button class="btn q" id="con">חיבור ספוטיפיי</button></div><button class="btn q" id="x1">סגירה</button></div></dialog>
+<dialog id="dp" aria-labelledby="ph"><div class="box"><h2 id="ph">הפלייליסטים שלי</h2><div id="pls"></div><button class="btn q" id="x2">סגירה</button></div></dialog>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('drv-'+k))??d}catch(e){return d}};
+const put=(k,v)=>{try{v===null?localStorage.removeItem('drv-'+k):localStorage.setItem('drv-'+k,JSON.stringify(v))}catch(e){}};
+const svg=(p,b='32 32')=>'<svg class="i" viewBox="0 0 '+b+'" aria-hidden="true">'+p+'</svg>';
+const P={home:'<path d="M4 15 16 5l12 10M7 13v14h18V13"/>',work:'<path d="M4 11h24v15H4zM11 11V6h10v5"/>',pin:'<path d="M16 29s10-9 10-16a10 10 0 0 0-20 0c0 7 10 16 10 16z"/><circle cx="16" cy="13" r="3"/>',play:'<path d="M11 7v18l14-9z"/>',pause:'<path d="M11 8v16M21 8v16" stroke-width="5"/>',on:'<path d="M5 13v6h5l7 6V7l-7 6zM22 12a6 6 0 0 1 0 8M25 8a11 11 0 0 1 0 16"/>',off:'<path d="M5 13v6h5l7 6V7l-7 6zM22 13l6 6M28 13l-6 6"/>'};
+let mt;const say=(t,keep)=>{clearTimeout(mt);$('msg').textContent=t||'';$('msg').hidden=!t;if(t&&!keep)mt=setTimeout(()=>$('msg').hidden=true,5000)};
+
+/* ---------- map ---------- */
+const name=['coalesce',['get','name:he'],['get','name']];
+const L=(id,type,sl,paint,filter,layout,min)=>({id,type,source:'m','source-layer':sl,paint,...(filter?{filter}:{}),...(layout?{layout}:{}),...(min?{minzoom:min}:{})});
+const cls=(...c)=>['in',['get','class'],['literal',c]],W=(a,b)=>['interpolate',['exponential',1.5],['zoom'],8,a,18,b];
+const empty={type:'FeatureCollection',features:[]},rd={'line-cap':'round','line-join':'round'};
+const txt=(size,font='Noto Sans Regular')=>({'text-field':name,'text-font':[font],'text-size':size}),halo={'text-color':'#07396b','text-halo-color':'#fff','text-halo-width':1.6};
+const style={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+sources:{m:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:empty},j:{type:'geojson',data:empty}},
+layers:[{id:'bg',type:'background',paint:{'background-color':'#edf7f8'}},
+L('green','fill','landcover',{'fill-color':'#cfece6','fill-opacity':.7},['in',['get','class'],['literal',['grass','wood']]]),
+L('park','fill','park',{'fill-color':'#cfece6','fill-opacity':.7}),
+L('water','fill','water',{'fill-color':'#58c6d6'}),
+L('build','fill','building',{'fill-color':'#d5e8ee'},0,0,14),
+L('c3','line','transportation',{'line-color':'#b5d5e0','line-width':W(.5,16)},cls('minor','service'),rd,12.5),
+L('c2','line','transportation',{'line-color':'#8dbfd2','line-width':W(1.6,26)},cls('primary','secondary','tertiary'),rd),
+L('c1','line','transportation',{'line-color':'#3f97b8','line-width':W(3,32)},cls('motorway','trunk'),rd),
+L('r3','line','transportation',{'line-color':'#fff','line-width':W(.2,13)},cls('minor','service'),rd,12.5),
+L('r2','line','transportation',{'line-color':'#fff','line-width':W(.8,22)},cls('primary','secondary','tertiary'),rd),
+L('r1','line','transportation',{'line-color':'#a9e4ea','line-width':W(1.8,27)},cls('motorway','trunk'),rd),
+{id:'alt',type:'line',source:'r',filter:['!',['get','on']],layout:rd,paint:{'line-color':'#7f9db5','line-width':W(4,13)}},
+{id:'case',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':'#04264a','line-width':W(8,24)}},
+{id:'route',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':'#0f6fc6','line-width':W(5,17)}},
+{id:'jam',type:'line',source:'j',layout:rd,paint:{'line-color':['get','c'],'line-width':W(5,17)}},
+L('street','symbol','transportation_name',halo,0,{...txt(13),'symbol-placement':'line'},13),
+L('place','symbol','place',halo,cls('city','town','village','suburb'),txt(['match',['get','class'],'city',19,'town',16,13],'Noto Sans Bold'))]};
+let map=null,me=null;
+if(window.maplibregl){
+ try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',true).catch?.(()=>{})}catch(e){}
+ try{map=new maplibregl.Map({container:'map',style,center:[34.84,32.165],zoom:12,attributionControl:false});
+ map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://openmaptiles.org" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · TomTom'}),'bottom-right');
+ const el=document.createElement('div');el.className='me';el.innerHTML='<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M17 5l8 21-8-5-8 5z" fill="#0f6fc6"/></svg>';
+ me=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});
+ map.on('dragstart',()=>follow=false);map.on('click','alt',e=>{const i=e.features[0]?.properties.i;if(mode==='prev'&&i!=null)pick(i)});
+ map.on('style.load',()=>paint())}catch(e){map=null;say('המפה לא נטענה בדפדפן הזה',1)}
+}else say('המפה לא נטענה. צריך חיבור לאינטרנט.',1);
+
+/* ---------- geometry ---------- */
+const R=Math.PI/180,dist=(a,b)=>{const x=(b[0]-a[0])*R*Math.cos((a[1]+b[1])/2*R),y=(b[1]-a[1])*R;return Math.hypot(x,y)*6371000};
+const bear=(a,b)=>(Math.atan2((b[0]-a[0])*Math.cos(a[1]*R),b[1]-a[1])/R+360)%360;
+const snap=(r,p,from,to)=>{let best={d:1e9};for(let i=Math.max(0,from);i<Math.min(r.pts.length-1,to);i++){const a=r.pts[i],b=r.pts[i+1],k=Math.cos(a[1]*R),dx=(b[0]-a[0])*k,dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*k*dx+(p[1]-a[1])*dy)/l)):0,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],d=dist(p,q);if(d<best.d)best={d,i,q,at:r.cum[i]+dist(a,q),b:bear(a,b)}}return best};
+const at=(r,m)=>{let i=0;while(i<r.pts.length-2&&r.cum[i+1]<m)i++;const s=r.cum[i+1]-r.cum[i]||1,t=Math.min(1,(m-r.cum[i])/s),a=r.pts[i],b=r.pts[i+1];return{p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],h:bear(a,b)}};
+const km=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' מ׳':(m/1000).toFixed(m<10000?1:0)+' ק״מ';
+const mins=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' דק׳':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' שע׳'};
+
+/* ---------- TomTom ---------- */
+let key=get('tk',''),pos=null,head=null,mode='idle',routes=[],sel=0,dest=null,slot=null,follow=true;
+async function tt(url){let r;try{r=await fetch('https://api.tomtom.com'+url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key))}catch(e){throw Error('אין חיבור לשרת המסלולים')}
+ if(r.status===401||r.status===403)throw Error('המפתח של TomTom לא עובד. בודקים בהגדרות.');if(r.status===429)throw Error('המכסה החינמית נגמרה בינתיים');if(!r.ok)throw Error('לא נמצא מסלול או יעד');return r.json()}
+async function search(q){const c=pos||[34.84,32.165],j=await tt('/search/2/search/'+encodeURIComponent(q)+'.json?limit=6&countrySet=IL&language=he-IL&lat='+c[1]+'&lon='+c[0]);
+ return(j.results||[]).filter(x=>x.position).map(x=>({n:x.poi?.name||x.address?.freeformAddress||q,a:x.address?.freeformAddress||'',p:[x.position.lon,x.position.lat],m:x.dist}))}
+const SKIP=/^(DEPART|FOLLOW|STRAIGHT)$/;
+async function calc(from,to,alts){const j=await tt('/routing/1/calculateRoute/'+from[1]+','+from[0]+':'+to[1]+','+to[0]+'/json?traffic=true&routeType=fastest&travelMode=car&instructionsType=coded&language=he-IL&sectionType=traffic&maxAlternatives='+alts+(head!=null?'&vehicleHeading='+Math.round(head)%360:''));
+ const out=(j.routes||[]).map(x=>{const pts=x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
+  const len=cum[cum.length-1],s=x.summary,k=len/(s.lengthInMeters||len);
+  return{pts,cum,len,t:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,
+   ins:(x.guidance?.instructions||[]).map(g=>({at:(g.routeOffsetInMeters||0)*k,t:g.travelTimeInSeconds||0,m:g.maneuver||'',s:g.street||(g.roadNumbers||[]).join(' ')||'',x:g.roundaboutExitNumber})),
+   jam:(x.sections||[]).filter(z=>z.sectionType==='TRAFFIC'&&z.magnitudeOfDelay>0).map(z=>({a:z.startPointIndex,b:z.endPointIndex,l:z.magnitudeOfDelay}))}}).filter(r=>r.pts.length>1);
+ if(!out.length)throw Error('לא נמצא מסלול');return out.sort((a,b)=>a.t-b.t)}
+function paint(){if(!map?.getSource?.('r'))return;const line=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'LineString',coordinates:c}});
+ map.getSource('r').setData({type:'FeatureCollection',features:routes.map((r,i)=>line(r.pts,{on:i===sel,i})).filter(f=>mode==='prev'||f.properties.on)});
+ map.getSource('j').setData({type:'FeatureCollection',features:(routes[sel]?.jam||[]).map(z=>line(routes[sel].pts.slice(z.a,z.b+1),{c:z.l===1?'#f2a33a':'#e2483d'})).filter(f=>f.geometry.coordinates.length>1)})}
+
+/* ---------- places ---------- */
+let places=get('places',[{n:'בית',i:'home'},{n:'עבודה',i:'work'}]);
+function tiles(){const b=$('idle');b.textContent='';places.forEach((x,i)=>{const e=document.createElement('button');e.className='tile'+(x.p?'':' e');e.innerHTML=svg(P[x.i]||P.pin);const s=document.createElement('span');s.textContent=x.p?x.n:'הגדרת '+x.n;e.append(s);
+ let h,held;e.onpointerdown=()=>{held=false;h=setTimeout(()=>{held=true;if(x.p&&x.i){delete x.p}else if(x.p)places.splice(i,1);put('places',places);tiles();say('הוסר')},900)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>clearTimeout(h);e.oncontextmenu=v=>v.preventDefault();
+ e.onclick=()=>{if(held)return;if(x.p)plan(x);else{slot=i;$('q').placeholder='הכתובת של '+x.n;$('q').focus()}};b.append(e)})}
+$('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;if(!key)return settings();$('q').blur();say('מחפש…',1);
+ try{const r=await search(q),l=$('list');say(r.length?'':'לא מצאתי. נסו לכתוב גם את שם העיר.');l.textContent='';l.hidden=!r.length;
+ for(const x of r){const d=document.createElement('div');d.className='res';const g=document.createElement('button');g.className='goo';const b=document.createElement('b'),s=document.createElement('small');b.textContent=x.n;s.textContent=[x.a!==x.n&&x.a,x.m&&km(x.m)].filter(Boolean).join(' · ');g.append(b,s);
+  const done=()=>{l.hidden=true;$('q').value='';$('q').placeholder='לאן נוסעים?'};
+  g.onclick=()=>{done();if(slot!=null){places[slot].p=x.p;put('places',places);slot=null;tiles();say('נשמר')}else plan(x)};d.append(g);
+  if(slot==null){const v=document.createElement('button');v.className='sv';v.textContent='שמירה';v.onclick=()=>{places.push({n:x.n,p:x.p});put('places',places);tiles();done();say('נשמר')};d.append(v)}l.append(d)}}catch(x){say(x.message)}};
+$('q').oninput=()=>{if(!$('q').value){$('list').hidden=true}};
+
+/* ---------- screens ---------- */
+function show(m){mode=m;$('idle').hidden=$('find').hidden=m!=='idle';$('prev').hidden=m!=='prev';$('nav').hidden=$('turn').hidden=m!=='nav';$('set').hidden=m==='nav';if(m!=='idle')$('list').hidden=true;if(m==='idle'){routes=[];slot=null}paint();setTimeout(()=>map?.resize(),0)}
+async function plan(x){if(!key)return settings();if(!pos){say('מאתר אותך…',1);locate();for(let i=0;i<30&&!pos;i++)await new Promise(r=>setTimeout(r,500));if(!pos)return say('אין מיקום. צריך לאשר גישה למיקום בדפדפן.')}
+ say('בודק פקקים ומחפש את הדרך המהירה…',1);try{const r=await calc(pos,x.p,2);if(mode==='nav')return;dest=x;routes=r;sel=0;show('prev');say('');$('pn').textContent=x.n;$('wz').href='https://waze.com/ul?ll='+x.p[1]+','+x.p[0]+'&navigate=yes';pick(0)}catch(e){say(e.message)}}
+function pick(i){sel=i;const b=$('rts');b.textContent='';routes.forEach((r,k)=>{const e=document.createElement('button');e.className='rt';e.setAttribute('aria-pressed',k===sel);const t=document.createElement('b'),s=document.createElement('span');t.textContent=mins(r.t);s.textContent=(k===0?'הכי מהיר · ':'')+km(r.len)+(r.delay>60?' · עיכוב '+mins(r.delay):'');e.append(t,s);e.onclick=()=>pick(k);b.append(e)});paint();
+ if(map){const bb=new maplibregl.LngLatBounds();routes[i].pts.forEach(p=>bb.extend(p));setTimeout(()=>map.fitBounds(bb,{padding:{top:40,bottom:50,left:90,right:40},pitch:0,bearing:0,duration:600}),60)}}
+$('back').onclick=()=>show('idle');
+
+/* ---------- driving ---------- */
+let idx=0,off=0,spoken={},last=0,busy=false,simT=null,simAt=0,lock=null,voice=get('voice',true),gen=0;
+const TXT={KEEP_RIGHT:'היצמדו לימין',BEAR_RIGHT:'פנו קלות ימינה',TURN_RIGHT:'פנו ימינה',SHARP_RIGHT:'פנו חדה ימינה',KEEP_LEFT:'היצמדו לשמאל',BEAR_LEFT:'פנו קלות שמאלה',TURN_LEFT:'פנו שמאלה',SHARP_LEFT:'פנו חדה שמאלה',MAKE_UTURN:'בצעו פניית פרסה',TRY_MAKE_UTURN:'בצעו פניית פרסה כשאפשר',ENTER_MOTORWAY:'עלו לכביש המהיר',ENTER_FREEWAY:'עלו לכביש המהיר',ENTER_HIGHWAY:'עלו לכביש',ENTRANCE_RAMP:'עלו למחלף',TAKE_EXIT:'צאו ביציאה',MOTORWAY_EXIT_LEFT:'צאו ביציאה משמאל',MOTORWAY_EXIT_RIGHT:'צאו ביציאה מימין',TAKE_FERRY:'עלו למעבורת',ARRIVE:'הגעתם ליעד',ARRIVE_LEFT:'היעד משמאל',ARRIVE_RIGHT:'היעד מימין'};
+const word=g=>g.m.startsWith('ROUNDABOUT')?(g.x?'בכיכר, יציאה '+g.x:'בכיכר, '+({ROUNDABOUT_RIGHT:'ימינה',ROUNDABOUT_LEFT:'שמאלה',ROUNDABOUT_BACK:'פרסה'}[g.m]||'ישר')):TXT[g.m]||'המשיכו ישר';
+const ang=m=>/UTURN|BACK/.test(m)?180:(/SHARP/.test(m)?130:/TURN|ROUNDABOUT/.test(m)?90:/KEEP|BEAR|EXIT/.test(m)?40:0)*(/LEFT/.test(m)?-1:/RIGHT|TAKE_EXIT/.test(m)?1:0);
+const speak=t=>{if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';speechSynthesis.speak(u)}catch(e){}};
+const timeAt=(r,m)=>{let a={at:0,t:0};for(const g of r.ins){if(g.at>=m){const s=g.at-a.at;return s>0?a.t+(g.t-a.t)*(m-a.at)/s:g.t}a=g}const s=r.len-a.at;return s>0?a.t+(r.t-a.t)*(m-a.at)/s:r.t};
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='nav')wake();poll()}});
+function begin(sim){gen++;routes=[routes[sel]];sel=0;idx=0;off=0;spoken={};last=Date.now();follow=true;busy=false;show('nav');wake();speak('יוצאים לדרך');clearInterval(simT);simT=null;
+ if(sim){simAt=0;const step=()=>{simAt+=Math.max(9,routes[0].len/180)*.5;const a=at(routes[0],simAt);drive(a.p,a.h,14)};simT=setInterval(step,500);say('נסיעת הדגמה, לא מיקום אמיתי')}else if(pos)drive(pos,head,0)}
+$('start').onclick=()=>begin(false);$('sim').onclick=()=>begin(true);
+function end(){gen++;const wasSim=simT;clearInterval(simT);simT=null;lock?.release?.();lock=null;show('idle');if(wasSim&&!pos)me?.remove();if(pos){me?.setLngLat(pos);map?.easeTo({center:pos,zoom:15,pitch:0,bearing:0})}}
+$('stop').onclick=()=>{window.speechSynthesis?.cancel();end()};
+function drive(p,h,sp){const r=routes[0];if(!r)return;let s=snap(r,p,idx-3,idx+80);if(s.d>60){const g=snap(r,p,0,1e9);if(g.d<s.d)s=g}
+ if(s.d>60){off++;if(off>=3&&!simT)again(true)}else{off=0;idx=s.i}
+ const near=s.d<=60,b=near&&(h==null||sp<2)?s.b:h??s.b,q=near?s.q:p,rem=Math.max(0,r.len-s.at),left=Math.max(0,r.t-timeAt(r,s.at));
+ me?.setLngLat(q).setRotation(b).addTo(map);
+ if(follow&&map)map.easeTo({center:q,bearing:b,pitch:50,zoom:sp>22?15.3:16.6,offset:[0,map.getContainer().clientHeight*.2],duration:simT?500:900,easing:t=>t});
+ $('arr').textContent='הגעה '+new Date(Date.now()+left*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});$('left').textContent=mins(left)+' · '+km(rem)+(r.delay>60?' · כולל פקקים':'');
+ if(rem<30&&near){speak('הגעתם ליעד');end();say('הגעתם ליעד');return}
+ const n=r.ins.find(g=>g.at>s.at+8&&!SKIP.test(g.m));
+ if(n){const d=n.at-s.at,w=word(n),arv=n.m.startsWith('ARRIVE');$('td').textContent=km(d);$('tt').textContent=w+(n.s&&!arv?' · '+n.s:'');$('arrow').innerHTML=arv?P.pin:'<g transform="rotate('+ang(n.m)+' 16 16)"><path d="M16 28V5M7 14l9-9 9 9"/></g>';
+  const far=Math.max(250,sp*20),kf=n.at+'f',kn=n.at+'n';if(d<Math.max(50,sp*5)&&!spoken[kn]){spoken[kn]=spoken[kf]=1;speak(w)}else if(d<far&&!spoken[kf]){spoken[kf]=1;speak('בעוד '+(d<1000?Math.max(50,Math.round(d/50)*50)+' מטר':(d/1000).toFixed(1)+' קילומטר')+', '+w)}}
+ else{$('td').textContent=km(rem);$('tt').textContent='המשיכו ישר';$('arrow').innerHTML='<path d="M16 28V5M7 14l9-9 9 9"/>'}
+ if(!simT&&Date.now()-last>180000)again(false)}
+async function again(lost){if(busy||Date.now()-last<15000&&!(lost&&off===3)||!pos)return;busy=true;last=Date.now();const g=gen;if(lost)say('מחשב מסלול מחדש…');
+ try{const r=(await calc(pos,dest.p,0))[0];if(g===gen&&mode==='nav'){routes=[r];sel=0;idx=0;off=0;spoken={};paint()}}catch(e){if(g===gen)say(e.message)}finally{if(g===gen)busy=false}}
+let watch=null;
+function locate(){if(!navigator.geolocation)return say('הדפדפן לא תומך במיקום');if(watch!=null)navigator.geolocation.clearWatch(watch);let first=true;
+ watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;pos=[c.longitude,c.latitude];const sp=c.speed||0;head=sp>2&&Number.isFinite(c.heading)?c.heading:null;
+  if(mode==='nav'){if(!simT&&c.accuracy<80)drive(pos,head,sp)}else{me?.setLngLat(pos).setRotation(head||0).addTo(map);if(first&&mode==='idle')map?.easeTo({center:pos,zoom:15})}first=false},
+  e=>{if(e.code===1)say('צריך לאשר גישה למיקום בהגדרות הדפדפן')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+$('loc').onclick=()=>{follow=true;if(mode==='nav')return;locate();if(pos)map?.easeTo({center:pos,zoom:15})};
+const snd=()=>{$('snd').innerHTML=svg(voice?P.on:P.off);$('snd').setAttribute('aria-pressed',voice)};$('snd').onclick=()=>{voice=!voice;put('voice',voice);snd();if(!voice)window.speechSynthesis?.cancel()};
+
+/* ---------- Spotify (PKCE, no secret) ---------- */
+const redir=location.origin+location.pathname,SC='user-read-playback-state user-modify-playback-state playlist-read-private';
+let cid=get('sc',''),tok=get('tok',null),st=null,pt,refreshing=null;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){const v=b64(crypto.getRandomValues(new Uint8Array(48))),s=b64(crypto.getRandomValues(new Uint8Array(12)));put('pk',{v,s});
+ const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:redir,scope:SC,state:s,code_challenge_method:'S256',code_challenge:c})}
+async function token(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:cid,...body})});if(!r.ok){if(r.status===400||r.status===401){tok=null;put('tok',null)}throw Error('צריך לחבר את ספוטיפיי מחדש')}const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000-60000};put('tok',tok)}
+async function sp(m,path,body){if(!tok)throw Error('ספוטיפיי לא מחובר');if(Date.now()>tok.e){refreshing??=token({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>refreshing=null);await refreshing}
+ const r=await fetch('https://api.spotify.com/v1'+path,{method:m,headers:{Authorization:'Bearer '+tok.a,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(r.status===401){tok=null;put('tok',null);card();throw Error('צריך לחבר את ספוטיפיי מחדש')}if(r.status===429){const e=Error('ספוטיפיי ביקשה להמתין רגע');e.wait=(+r.headers.get('Retry-After')||30)*1000;throw e}
+ if(r.status===404)throw Error('פותחים את ספוטיפיי, מנגנים שיר אחד וחוזרים');if(r.status===403)throw Error('ספוטיפיי לא אישרה את הפעולה');if(!r.ok)throw Error('ספוטיפיי לא ענתה');const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
+function card(){const i=st?.item,im=i?.album?.images||i?.images||[],u=(im[im.length-2]||im[0])?.url;$('ctl').hidden=!tok;$('cover').hidden=!u;if(u&&$('cover').src!==u)$('cover').src=u;
+ $('s1').textContent=!tok?'חיבור ספוטיפיי':i?i.name:'בחירת מוזיקה';$('s2').textContent=!tok?'לוחצים כדי להתחבר':i?(i.artists?.map(a=>a.name).join(', ')||i.show?.name||''):'לוחצים לפלייליסטים שלי';$('pp').innerHTML=svg(st?.is_playing?P.pause:P.play)}
+async function poll(){clearTimeout(pt);if(!tok||document.hidden)return card();let w=20000;try{st=await sp('GET','/me/player');if(st?.is_playing&&st.item)w=Math.min(w,Math.max(1500,st.item.duration_ms-st.progress_ms+800))}catch(e){w=e.wait||30000}card();clearTimeout(pt);pt=setTimeout(poll,w)}
+const cmd=async(m,p,b)=>{try{await sp(m,p,b);clearTimeout(pt);pt=setTimeout(poll,700)}catch(e){say(e.message)}};
+$('pp').onclick=()=>{const on=st?.is_playing;if(st){st.is_playing=!on;card()}cmd('PUT','/me/player/'+(on?'pause':'play')).then(()=>{})};
+$('nx').onclick=()=>cmd('POST','/me/player/next');$('pv').onclick=()=>cmd('POST','/me/player/previous');
+$('song').onclick=async()=>{if(mode==='nav')return;if(!tok)return cid?login():settings();const b=$('pls');b.textContent='טוען…';$('dp').showModal();
+ try{const j=await sp('GET','/me/playlists?limit=30');b.textContent=j.items?.length?'':'אין פלייליסטים בחשבון';for(const x of(j.items||[]).filter(Boolean)){const d=document.createElement('div');d.className='res';const g=document.createElement('button');g.className='goo';const t=document.createElement('b');t.textContent=x.name;g.append(t);g.onclick=()=>{$('dp').close();playList(x.uri)};d.append(g);b.append(d)}}catch(e){b.textContent=e.message}};
+async function playList(uri){try{let q='';if(!st?.device){const d=(await sp('GET','/me/player/devices'))?.devices||[],x=d.find(y=>y.type==='Smartphone')||d[0];if(!x?.id)throw Error('פותחים את ספוטיפיי, מנגנים שיר אחד וחוזרים');q='?device_id='+encodeURIComponent(x.id)}await cmd('PUT','/me/player/play'+q,{context_uri:uri})}catch(e){say(e.message)}}
+async function boot(){const u=new URLSearchParams(location.search),c=u.get('code'),er=u.get('error');if(c||er){const k=get('pk',null);put('pk',null);history.replaceState(null,'',redir);
+  if(er)say('החיבור לספוטיפיי בוטל');else if(k&&k.s===u.get('state'))try{await token({grant_type:'authorization_code',code:c,redirect_uri:redir,code_verifier:k.v});say('ספוטיפיי מחובר')}catch(e){say(e.message)}}poll()}
+
+/* ---------- settings ---------- */
+function settings(){$('tk').value=key;$('sc').value=cid;$('ru').textContent=redir;$('con').textContent=tok?'חיבור מחדש':'חיבור ספוטיפיי';$('ds').showModal()}
+const keep=()=>{key=$('tk').value.trim();const n=$('sc').value.trim();if(n!==cid){tok=null;st=null;put('tok',null)}cid=n;put('tk',key);put('sc',cid);card()};
+$('set').onclick=settings;$('ok').onclick=()=>{keep();$('ds').close();if(key&&!pos)locate()};$('con').onclick=()=>{keep();if(!cid)return $('sc').focus();login()};$('x1').onclick=()=>$('ds').close();$('x2').onclick=()=>$('dp').close();
+
+tiles();snd();card();show('idle');boot();if(key)locate();else settings();
+}</script></body></html>
