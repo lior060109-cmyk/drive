@@ -1,80 +1,138 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07396b"><meta name="apple-mobile-web-app-title" content="יוצאים לדרך">
+<meta name="theme-color" content="#eef3f4"><meta name="apple-mobile-web-app-title" content="יוצאים לדרך">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>יוצאים לדרך</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{--deep:#07396b;--night:#04264a;--blue:#0f6fc6;--turq:#12b5b8;--pale:#dff6f7;--ink:#062c52;--jam:#e2483d}
+:root{--ink:#0a2540;--sub:#4a6178;--glass:#ffffffe0;--solid:#fff;--soft:#0a254012;--blue:#0a66d8;--turq:#12b5b8;--sh:0 8px 30px #0a254033;--dock:200px;--sb:env(safe-area-inset-bottom)}
+body.n{--ink:#f2f8fc;--sub:#a9c0d3;--glass:#122234e0;--solid:#122234;--soft:#ffffff1a;--sh:0 8px 30px #0008}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--deep);color:var(--ink);font:16px/1.4 Rubik,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}
-button,input,a{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer;border:0}
-h2,p{margin:0}h2{font-size:22px;line-height:1.2}
+body{margin:0;color-scheme:light;background:#eef3f4;color:var(--ink);font:16px/1.4 Rubik,Arial,sans-serif;overflow:hidden;position:fixed;inset:0}
+body.n{color-scheme:dark;background:#101c2a}
+button,input,a,select{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}button:active{opacity:.7}
+h2,h3,p{margin:0}h2{font-size:22px;line-height:1.2}h3{font-size:17px}
 :focus-visible{outline:3px solid var(--turq);outline-offset:2px}
 svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#wrap{position:relative;flex:1;min-height:0;background:#eaf6f8}#map{position:absolute;inset:0}
-.maplibregl-ctrl-attrib{font-size:11px}
-#top{position:absolute;z-index:2;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:grid;gap:8px}
-#find{display:flex;gap:8px}
-#q{flex:1;height:54px;border:0;border-radius:18px;padding:0 18px;font-size:17px;background:#fff;box-shadow:0 3px 14px #04264a40}
-#q::placeholder{color:#4d6c88;opacity:1}
-.rnd{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:#fff;box-shadow:0 3px 14px #04264a40;flex:none}
-#find .rnd{background:var(--turq);color:var(--night)}
-#side{position:absolute;z-index:2;left:12px;bottom:34px;display:grid;gap:10px}
-#turn{display:flex;align-items:center;gap:16px;background:var(--deep);color:#fff;border-radius:22px;padding:14px 18px;box-shadow:0 3px 14px #04264a60}
-#turn svg{width:58px;height:58px;stroke-width:2.6;color:#7fe3e6;flex:none}
-#td{font-size:32px;font-weight:700;line-height:1.05}#tt{font-size:18px;font-weight:500;overflow-wrap:anywhere}
-#msg{justify-self:center;background:var(--night);color:#fff;border-radius:14px;padding:9px 16px;font-weight:500;text-align:center}
-#list{background:#fff;border-radius:18px;overflow:auto;max-height:46vh;box-shadow:0 3px 14px #04264a40}
-.res{display:flex;align-items:center;border-bottom:1px solid var(--pale)}.res>button{background:none;min-height:58px}
-.res .goo{flex:1;text-align:start;padding:9px 16px}.res b{display:block}.res small{font-size:14px;color:#3b5c7a}.res .sv{padding:0 16px;color:#0a7f8a;font-weight:700}
-#panel{background:var(--deep);color:#fff;padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:12px}
-.tiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
-.tile{flex:1 0 104px;min-height:72px;border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;align-items:start;justify-content:space-between;font-weight:700;text-align:start;background:var(--blue);color:#fff}
-.tile:nth-child(even){background:var(--turq);color:var(--night)}.tile.e{outline:2px dashed #fff;outline-offset:-4px}
-.eta{display:flex;align-items:center;gap:12px}.eta>div{flex:1}.eta b{font-size:28px;line-height:1.1;display:block}
-.btn{min-height:54px;padding:0 22px;border-radius:18px;font-weight:700;background:var(--turq);color:var(--night);display:grid;place-items:center;text-decoration:none}
-.btn.q{background:#ffffff24;color:#fff}.row{display:flex;gap:8px}.row>*{flex:1}
-.rt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-radius:16px;padding:8px 16px;background:#ffffff1c;color:#fff;text-align:start}
-.rt[aria-pressed=true]{background:#fff;color:var(--ink)}.rt b{font-size:20px}#rts{display:grid;gap:8px}
-#player{display:flex;align-items:center;gap:10px;background:var(--pale);color:var(--ink);border-radius:20px;padding:9px}
-#cover{width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--turq);flex:none}
-#song{flex:1;background:none;text-align:start;padding:0;min-height:54px}#song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#player .c{width:46px;height:54px;border-radius:14px;background:none;display:grid;place-items:center}#pp{background:var(--deep)!important;color:#fff;width:54px!important}
-#player svg{fill:currentColor;stroke-width:1.6}
-dialog{border:0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:26px 26px 0 0;color:var(--ink);background:#fff}
-dialog::backdrop{background:#04264acc}
-dialog .box{display:grid;gap:12px}dialog label{display:grid;gap:5px;font-weight:500}dialog input{height:52px;border:0;border-radius:14px;background:var(--pale);padding:0 14px;width:100%;direction:ltr;text-align:left}
-dialog .btn.q{background:var(--pale);color:var(--ink)}dialog p{font-size:15px}dialog a:not(.btn){color:#07569c;font-weight:500}
-code{display:block;direction:ltr;text-align:left;background:var(--pale);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all}
-.me{width:34px;height:34px}.me svg{width:34px;height:34px;display:block}
-@media(orientation:landscape) and (max-height:560px){body{flex-direction:row}#panel{width:340px;align-content:end;overflow:auto;padding-inline-start:calc(14px + env(safe-area-inset-right))}}
+#map{position:absolute;inset:0}
+.g{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--sh);border-radius:26px}
+#map .maplibregl-ctrl-bottom-right{bottom:calc(var(--dock) + 4px);right:4px;max-width:calc(100% - 90px)}
+.maplibregl-ctrl-attrib{font-size:11px;color:#0a2540}
+#top{position:absolute;z-index:3;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:grid;gap:8px;max-width:520px;margin:auto}
+#find{display:flex;gap:4px;align-items:center;padding:5px}
+#q{flex:1;height:48px;border:0;padding:0 16px;font-size:18px;background:none;outline:0}#q::placeholder{color:var(--sub);opacity:1}
+#find button{width:48px;height:48px;border-radius:21px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+#turn{display:flex;align-items:center;gap:16px;background:#0a5fcfee;color:#fff;padding:16px 20px}
+#turn svg{width:60px;height:60px;stroke-width:3;flex:none}
+#td{font-size:36px;font-weight:700;line-height:1}#tt{font-size:20px;font-weight:500;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}#nt{font-size:15px;margin-top:5px;color:#d5e9ff}
+#msg{justify-self:center;background:#0a2540f0;color:#fff;border-radius:18px;padding:9px 18px;font-weight:500;text-align:center}
+#list{overflow:auto;max-height:42vh}
+.res{display:flex;align-items:center;border-bottom:1px solid var(--soft)}.res:last-child{border:0}.res>button{min-height:58px}
+.goo{flex:1;text-align:start;padding:9px 18px}.res b{display:block;font-weight:600}.res small{font-size:14px;color:var(--sub)}.sv{padding:0 18px;color:var(--blue);font-weight:600}body.n .sv{color:#7cc4ff}
+#side{position:absolute;z-index:2;left:12px;bottom:calc(var(--dock) + 16px);overflow:hidden;border-radius:22px;display:grid}
+#side button{width:52px;height:52px;display:grid;place-items:center;border-bottom:1px solid var(--soft);font-weight:700}#side button:last-child{border:0}
+#spd{position:absolute;z-index:2;right:12px;bottom:calc(var(--dock) + 42px);width:76px;height:76px;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.1}#spd b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+#dock{position:absolute;z-index:3;inset:auto 10px calc(10px + var(--sb));padding:12px;display:grid;gap:12px;border-radius:32px;max-width:540px;margin:auto}
+.tiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tile{flex:1 0 auto;min-height:52px;border-radius:20px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;background:var(--soft);white-space:nowrap}
+.tile svg{color:var(--blue);width:24px;height:24px}body.n .tile svg{color:#7cc4ff}.tile.e{color:var(--sub)}
+.eta{display:flex;align-items:center;gap:12px;padding:2px 8px}.eta>div{flex:1}.eta b{font-size:30px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}.eta span{color:var(--sub);font-weight:500}
+.btn{min-height:52px;padding:0 20px;border-radius:20px;font-weight:600;background:var(--blue);color:#fff;display:grid;place-items:center;text-decoration:none;text-align:center}
+.btn.q{background:var(--soft);color:var(--ink)}#stop{background:#d9372c;color:#fff}.row{display:flex;gap:8px}.row>*{flex:1}
+.ph{display:flex;justify-content:space-between;align-items:center;padding-inline-start:8px}.ph button{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.rt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;border-radius:20px;padding:8px 16px;background:var(--soft);text-align:start}
+.rt[aria-pressed=true]{background:#0a66d8;color:#fff}.rt b{font-size:21px;flex:none}#rts{display:grid;gap:8px}
+#player{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;border-radius:24px;padding:10px;background:var(--pc,#07396b);color:#fff;transition:background .6s;touch-action:pan-y}
+#cb{flex:none;width:58px;height:58px;padding:0;border-radius:14px;overflow:hidden;background:#ffffff26;display:grid;place-items:center;box-shadow:0 4px 14px #0005}#cover{width:100%;height:100%;object-fit:cover}
+#song{flex:1;text-align:start;padding:0;min-height:60px;touch-action:pan-y}#song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#song b{font-size:17px;font-weight:600}#song span{color:#ffffffd9}
+#ctl{display:flex;gap:2px;flex:none}#ctl button{width:40px;height:56px;display:grid;place-items:center;color:#fff}#ctl #pp{width:52px;height:52px;align-self:center;border-radius:50%;background:#fff;color:#0a2540}
+#ctl svg,.big svg{fill:currentColor;stroke-width:1.6}
+#bar{position:absolute;inset:auto 0 0;height:4px;background:#ffffff33}#bar i{display:block;height:100%;width:0;background:#fff}
+dialog{border:0;padding:20px 18px calc(24px + var(--sb));margin:auto auto 0;width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:32px 32px 0 0;color:var(--ink);background:var(--solid)}
+dialog::backdrop{background:#04182c99}
+.box{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}dialog label{font-weight:500}dialog input,dialog select{height:52px;border:0;border-radius:18px;background:var(--soft);padding:0 16px;width:100%}.ltr{direction:ltr;text-align:left}
+dialog p{font-size:15px;color:var(--sub)}dialog a:not(.btn){color:var(--blue);font-weight:500}body.n dialog a:not(.btn){color:#7cc4ff}
+code{display:block;direction:ltr;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all}
+.big{display:flex;justify-content:center;align-items:center;gap:10px}.big button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.big button[aria-pressed=true]{color:var(--turq)}.big .m{width:76px;height:76px;background:var(--blue);color:#fff}.big .m svg{width:34px;height:34px}.big .o svg{fill:none;stroke-width:2.4}
+#np{display:flex;gap:16px;align-items:center}#np img{width:96px;height:96px;border-radius:18px;object-fit:cover}#np b{font-size:21px;line-height:1.2;display:block}
+#sk{width:100%;height:28px;padding:0;background:none;accent-color:var(--turq);direction:ltr}
+#pls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#pls button{padding:0;text-align:start;font-size:14px;font-weight:500;line-height:1.25}#pls img,#pls i{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:var(--soft);margin-bottom:6px}#pls span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;text-align:start;min-height:58px}.tr img{width:46px;height:46px;border-radius:10px;flex:none;object-fit:cover}.tr b,.tr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr b{font-weight:500}.tr small{color:var(--sub);font-size:14px}
+.me{width:54px;height:54px}.me svg{display:block;width:54px;height:54px;filter:drop-shadow(0 4px 6px #0a254066)}
+@media(orientation:landscape) and (max-height:560px){#dock,#top{margin:0;width:min(400px,48vw);right:calc(10px + env(safe-area-inset-right));left:auto}#side{left:calc(12px + env(safe-area-inset-left));bottom:16px}#spd{right:auto;left:calc(80px + env(safe-area-inset-left));bottom:16px}#map .maplibregl-ctrl-bottom-right{right:auto;left:80px;bottom:0;max-width:40vw}#prev .row .btn{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* style 1 */
+:root{--glass:#fff;--sh:0 10px 32px #0a254033;--line:#e3eaf0;--soft:#e9f0f7}
+body.n{--glass:#13243a;--solid:#13243a;--line:#2a3d55;--soft:#23364e;--sh:0 10px 32px #0009}
+.g{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:30px}
+#turn{background:var(--glass)!important;color:var(--ink);padding:16px;gap:16px}
+#ab{flex:none;width:68px;height:68px;border-radius:21px;background:#0a6cf0;color:#fff;display:grid;place-items:center}#turn svg{width:44px;height:44px;stroke-width:3.6}
+#td{font-size:36px}#tt{font-size:19px}#nt{color:var(--sub)}
+#dock{padding:16px;gap:14px;max-height:calc(100% - 110px - env(safe-area-inset-top));overflow:auto;scrollbar-width:none}
+.hr{height:1px;background:var(--line)}
+#player{background:none;color:var(--ink);padding:0;border-radius:0;overflow:visible;flex-wrap:wrap}#song span{color:var(--sub)}#cb{background:#12b5b8;color:#fff;box-shadow:none;border-radius:16px}
+#ctl button{color:var(--ink)}#ctl #pp{background:#0a6cf0;color:#fff;width:58px;height:58px}
+#bar{position:static;flex:1 0 100%;order:9;height:5px;border-radius:3px;background:var(--line);overflow:hidden}#bar i{background:#0a6cf0}
+#stop{background:var(--soft);color:var(--ink)}.eta b{font-size:32px}.eta{padding:0;gap:8px}.sq{width:52px;height:52px;border-radius:20px;background:var(--soft);display:grid;place-items:center;flex:none}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pl{display:flex;align-items:center;gap:10px;min-height:66px;padding:8px;border-radius:22px;background:var(--soft);text-align:start}.pl img,.pl i{width:50px;height:50px;border-radius:14px;object-fit:cover;flex:none}.pl i{display:grid;place-items:center;background:#0a6cf0;color:#fff}.pl:nth-child(4n+2) i,.pl:nth-child(4n+3) i{background:#0d7f86}
+.pl b,.pl small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl b{font-size:18px;font-weight:600}.pl small{font-size:14px;color:var(--sub)}
+.tools{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.tools button{flex:1 0 auto;min-height:46px;padding:0 14px;border-radius:23px;background:var(--soft);font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.tools svg{width:22px;height:22px;color:#0a66d8}body.n .tools svg{color:#7cc4ff}
+#wx{display:flex;align-items:center;gap:10px;color:var(--sub);font-weight:500;padding-inline-start:8px}
+.bub{background:#d9f3f3;color:#0a2540;border-radius:24px 24px 24px 6px;padding:16px 18px;font-size:19px;line-height:1.4}
+.edt{display:grid;gap:8px;padding:12px;border-radius:22px;background:var(--soft)}.edt select,.edt input{background:var(--solid)}
+.tm{border-radius:16px;border:4px solid #fff;box-shadow:0 5px 14px #0a254055;width:54px;height:54px;object-fit:cover;background:#12b5b8;display:block}
+.pk{width:44px;height:44px;border-radius:50%;background:#0d7f86;color:#fff;border:4px solid #fff;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 5px 14px #0a254055}
+#trip .tr{min-height:52px;padding:3px 0}#tl{max-height:190px;overflow:auto}
+@media(orientation:landscape) and (min-width:640px){
+#top,#dock{right:auto;margin:0;width:min(400px,46vw);left:calc(16px + env(safe-area-inset-left));max-width:none}
+#top{top:16px}#dock{bottom:16px}#side{left:auto;right:calc(16px + env(safe-area-inset-right));bottom:16px}#spd{left:auto;right:calc(16px + env(safe-area-inset-right));top:16px;bottom:auto}
+#map .maplibregl-ctrl-bottom-right{left:auto;right:84px;bottom:4px;max-width:44vw}
+dialog{margin:16px auto 16px calc(16px + env(safe-area-inset-left));width:min(440px,50vw);max-height:calc(100% - 32px);border-radius:32px}}
+@media(orientation:landscape) and (min-width:640px) and (min-height:600px){
+#dock{padding:24px;gap:20px;max-height:calc(100% - 180px)}#turn{padding:20px}#ab{width:84px;height:84px;border-radius:26px}#turn svg{width:54px;height:54px}#td{font-size:46px}#tt{font-size:21px}
+#grid{grid-template-columns:minmax(0,1fr)}.pl{min-height:80px;padding:10px 12px}.pl img,.pl i{width:60px;height:60px}.pl b{font-size:21px}.pl small{font-size:16px}
+body.drv #cb{width:110px;height:110px;border-radius:26px}body.drv #song b{font-size:28px;font-weight:700}body.drv #song span{font-size:20px}.eta b{font-size:40px}
+body.drv #ctl{flex:1 0 100%;order:10;gap:10px}body.drv #ctl button,body.drv #ctl #pp{flex:1;width:auto;height:76px;border-radius:38px;background:var(--soft)}body.drv #ctl #pp{flex:1.4;background:#0a6cf0}body.drv #ctl svg{width:34px;height:34px}}
+@media(orientation:landscape) and (max-height:599px){.pl{min-height:50px;padding:6px 8px}.pl img,.pl i{width:38px;height:38px;border-radius:11px}#cb{width:48px;height:48px}#song{min-height:48px}#ctl button{height:48px}#ctl #pp{width:48px;height:48px}#idle{gap:8px!important}#dock{max-height:calc(100% - 100px)}body.pv #dock{max-height:calc(100% - 32px)}#ab{width:56px;height:56px}#turn{padding:12px}#td{font-size:30px}#dock{padding:12px;gap:10px}}
+@media(prefers-contrast:more){:root{--sub:#22384d}body.n{--sub:#dbe8f2}}
 </style></head><body>
-<div id="wrap"><div id="map" dir="ltr"></div>
+<div id="map" dir="ltr"></div>
 <div id="top">
-<form id="find"><input id="q" aria-label="לאן נוסעים?" placeholder="לאן נוסעים?" autocomplete="off" enterkeyhint="search"><button class="rnd" aria-label="חיפוש"><svg class="i" viewBox="0 0 32 32"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg></button></form>
-<div id="turn" hidden><svg class="i" id="arrow" viewBox="0 0 32 32"></svg><div><div id="td"></div><div id="tt"></div></div></div>
-<div id="msg" role="status" hidden></div><div id="list" hidden></div></div>
-<div id="side"><button class="rnd" id="set" aria-label="הגדרות"><svg class="i" viewBox="0 0 32 32"><path d="M5 10h12M23 10h4M5 22h4M15 22h12"/><circle cx="20" cy="10" r="3"/><circle cx="12" cy="22" r="3"/></svg></button>
-<button class="rnd" id="snd" aria-label="הוראות קוליות" aria-pressed="true"></button>
-<button class="rnd" id="loc" aria-label="המיקום שלי"><svg class="i" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5"/></svg></button></div></div>
-<div id="panel">
-<div id="idle" class="tiles"></div>
-<div id="prev" hidden style="display:grid;gap:10px"><h2 id="pn"></h2><div id="rts"></div><div class="row"><button class="btn" id="start">יוצאים</button><button class="btn q" id="sim">הדגמה</button><a class="btn q" id="wz" target="_blank" rel="noopener">בוויז</a></div><button class="btn q" id="back">ביטול</button></div>
-<div id="nav" class="eta" hidden><div><b id="arr"></b><span id="left"></span></div><button class="btn q" id="stop">סיום</button></div>
-<div id="player"><img id="cover" alt="" hidden><button id="song"><b id="s1"></b><span id="s2"></span></button><div class="row" id="ctl" dir="ltr" hidden style="flex:none;gap:2px"><button class="c" id="pv" aria-label="השיר הקודם"><svg class="i" viewBox="0 0 32 32"><path d="M24 8v16L12 16zM8 8v16"/></svg></button><button class="c" id="pp" aria-label="נגן או עצור"></button><button class="c" id="nx" aria-label="השיר הבא"><svg class="i" viewBox="0 0 32 32"><path d="M8 8v16l12-8zM24 8v16"/></svg></button></div></div>
+<form id="find" class="g"><input id="q" aria-label="לאן נוסעים?" placeholder="לאן נוסעים?" autocomplete="off" enterkeyhint="search"><button aria-label="חיפוש"><svg class="i" viewBox="0 0 32 32"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg></button></form>
+<div id="turn" class="g" style="background:#0a5fcfee" hidden><div id="ab"><svg class="i" id="arrow" viewBox="0 0 32 32"></svg></div><div><div id="td"></div><div id="tt"></div><div id="nt" hidden></div></div></div>
+<div id="msg" role="status" hidden></div><div id="list" class="g" hidden></div></div>
+<div id="spd" class="g" hidden style="border-radius:50%"><b>0</b>קמ״ש</div>
+<div id="side" class="g"><button id="set" aria-label="הגדרות"><svg class="i" viewBox="0 0 32 32"><path d="M5 10h12M23 10h4M5 22h4M15 22h12"/><circle cx="20" cy="10" r="3"/><circle cx="12" cy="22" r="3"/></svg></button>
+<button id="dim" aria-label="מעבר בין תלת־ממד לשטוח" dir="ltr">2D</button>
+<button id="snd" aria-label="הוראות קוליות" aria-pressed="true"></button>
+<button id="loc" aria-label="המיקום שלי"><svg class="i" viewBox="0 0 32 32"><path d="M27 5L5 14l9 4 4 9z"/></svg></button></div>
+<div id="dock" class="g">
+<div id="idle" style="display:grid;gap:12px"><div id="grid"></div><div class="tools" id="tools"></div></div>
+<div id="prev" hidden style="display:grid;gap:10px"><div class="ph"><h2 id="pn"></h2><button id="back" aria-label="ביטול"><svg class="i" viewBox="0 0 32 32"><path d="M9 9l14 14M23 9L9 23"/></svg></button></div><div id="wx" hidden></div><div id="rts"></div><div class="tools" id="stops"></div><div class="row"><button class="btn" id="start">יוצאים</button><button class="btn q" id="sim">הדגמה</button><a class="btn q" id="wz" target="_blank" rel="noopener">בוויז</a></div></div>
+<div id="nav" class="eta" hidden><div><b id="arr"></b><span id="left"></span></div><button class="sq" id="sh1" aria-label="אני בדרך"><svg class="i" viewBox="0 0 32 32"><path d="M28 4L4 14l9 4 4 10zM13 18L28 4"/></svg></button><button class="sq" id="st1" aria-label="עצירה בדרך"><svg class="i" viewBox="0 0 32 32"><path d="M6 28V6h12v22M4 28h16M9 10h6v5H9zM18 16h3v7a2.500 2.500 0 0 0 5 0V12l-4-4"/></svg></button><button class="btn" id="stop">סיום</button></div><div id="trip" hidden style="display:grid;gap:12px"><div class="ph"><div><h2>הפסקול של הנסיעה</h2><span id="ti" style="color:var(--sub)"></span></div><button id="tx" aria-label="סגירה"><svg class="i" viewBox="0 0 32 32"><path d="M9 9l14 14M23 9L9 23"/></svg></button></div><div id="tl"></div><button class="btn" id="tsv">שמירה כפלייליסט</button></div><div class="hr"></div>
+<div id="player"><button id="cb" aria-label="פתיחת המוזיקה"><img id="cover" alt="" hidden><svg id="note" class="i" viewBox="0 0 32 32"><path d="M12 24V7l14-3v17"/><circle cx="8.500" cy="24" r="3.500"/><circle cx="22.500" cy="21" r="3.500"/></svg></button><button id="song"><b id="s1"></b><span id="s2"></span></button><div id="ctl" dir="ltr" hidden><button id="pv" aria-label="השיר הקודם"><svg class="i" viewBox="0 0 32 32"><path d="M24 8v16L12 16zM8 8v16"/></svg></button><button id="pp" aria-label="נגן או עצור"></button><button id="nx" aria-label="השיר הבא"><svg class="i" viewBox="0 0 32 32"><path d="M8 8v16l12-8zM24 8v16"/></svg></button></div><div id="bar" dir="ltr"><i></i></div></div>
 </div>
-<dialog id="ds" aria-labelledby="dh"><div class="box"><h2 id="dh">חיבורים</h2>
-<label for="tk">מפתח TomTom (מסלולים ופקקים)</label><input id="tk" autocomplete="off" autocapitalize="off" spellcheck="false">
-<p>מקבלים אותו בחינם אחרי הרשמה ב־<a href="https://developer.tomtom.com" target="_blank" rel="noopener">developer.tomtom.com</a>.</p>
-<label for="sc">Client ID של ספוטיפיי</label><input id="sc" autocomplete="off" autocapitalize="off" spellcheck="false">
-<p>יוצרים אפליקציה ב־<a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com</a>, ומדביקים שם את הכתובת הזו בשדה Redirect URI:</p><code id="ru"></code>
-<p>המפתחות נשמרים רק במכשיר הזה. לא מזינים כאן Client Secret או סיסמה.</p>
+<dialog id="ds" aria-labelledby="dh"><div class="box"><h2 id="dh">הגדרות</h2>
+<label for="th">מראה המפה</label><select id="th"><option value="auto">אוטומטי לפי השמש</option><option value="day">יום</option><option value="night">לילה</option></select>
+<label for="tk">מפתח TomTom (מסלולים ופקקים)</label><input id="tk" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>מקבלים אותו בחינם ב־<a href="https://my.tomtom.com" target="_blank" rel="noopener">my.tomtom.com</a>.</p>
+<label for="sc">Client ID של ספוטיפיי</label><input id="sc" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>מקבלים אותו ב־<a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com</a>. זו הכתובת לשדה Redirect URI:</p><code id="ru"></code>
+<p>מזג האוויר: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>.</p><p>המפתחות נשמרים רק במכשיר הזה. לא מזינים כאן Client Secret או סיסמה.</p>
 <div class="row"><button class="btn" id="ok">שמירה</button><button class="btn q" id="con">חיבור ספוטיפיי</button></div><button class="btn q" id="x1">סגירה</button></div></dialog>
-<dialog id="dp" aria-labelledby="ph"><div class="box"><h2 id="ph">הפלייליסטים שלי</h2><div id="pls"></div><button class="btn q" id="x2">סגירה</button></div></dialog>
+<dialog id="dp" aria-label="מוזיקה"><div class="box">
+<div id="np"><img id="nc" alt="" hidden><div><b id="n1"></b><span id="n2"></span></div></div>
+<input type="range" id="sk" aria-label="מיקום בשיר" min="0" max="1000" value="0">
+<div class="big" dir="ltr"><button class="o" id="sh" aria-label="ערבוב"><svg class="i" viewBox="0 0 32 32"><path d="M4 10h5l12 12h7M4 22h5l3-3M18 13l3-3h7M25 7l3 3-3 3M25 19l3 3-3 3"/></svg></button><button id="pv2" aria-label="השיר הקודם"><svg class="i" viewBox="0 0 32 32"><path d="M24 8v16L12 16zM8 8v16"/></svg></button><button class="m" id="pp2" aria-label="נגן או עצור"></button><button id="nx2" aria-label="השיר הבא"><svg class="i" viewBox="0 0 32 32"><path d="M8 8v16l12-8zM24 8v16"/></svg></button><button class="o" id="rp" aria-label="חזרה"><svg class="i" viewBox="0 0 32 32"><path d="M6 15v-2a4 4 0 0 1 4-4h16M22 5l4 4-4 4M26 17v2a4 4 0 0 1-4 4H6M10 27l-4-4 4-4"/></svg></button></div>
+<form id="sf"><input id="sq" aria-label="חיפוש שיר" placeholder="חיפוש שיר או אמן" autocomplete="off" enterkeyhint="search"></form><div id="sr"></div>
+<h3 id="qh" hidden>הבא בתור</h3><div id="qu"></div>
+<h3>הפלייליסטים שלי</h3><div id="pls"></div><button class="btn q" id="x2">סגירה</button></div></dialog>
+<dialog id="d2" aria-labelledby="t2"><div class="box"><h2 id="t2"></h2><div id="b2" class="box"></div><button class="btn q" id="x3">סגירה</button></div></dialog>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
@@ -84,42 +142,7 @@ const svg=(p,b='32 32')=>'<svg class="i" viewBox="0 0 '+b+'" aria-hidden="true">
 const P={home:'<path d="M4 15 16 5l12 10M7 13v14h18V13"/>',work:'<path d="M4 11h24v15H4zM11 11V6h10v5"/>',pin:'<path d="M16 29s10-9 10-16a10 10 0 0 0-20 0c0 7 10 16 10 16z"/><circle cx="16" cy="13" r="3"/>',play:'<path d="M11 7v18l14-9z"/>',pause:'<path d="M11 8v16M21 8v16" stroke-width="5"/>',on:'<path d="M5 13v6h5l7 6V7l-7 6zM22 12a6 6 0 0 1 0 8M25 8a11 11 0 0 1 0 16"/>',off:'<path d="M5 13v6h5l7 6V7l-7 6zM22 13l6 6M28 13l-6 6"/>'};
 let mt;const say=(t,keep)=>{clearTimeout(mt);$('msg').textContent=t||'';$('msg').hidden=!t;if(t&&!keep)mt=setTimeout(()=>$('msg').hidden=true,5000)};
 
-/* ---------- map ---------- */
-const name=['coalesce',['get','name:he'],['get','name']];
-const L=(id,type,sl,paint,filter,layout,min)=>({id,type,source:'m','source-layer':sl,paint,...(filter?{filter}:{}),...(layout?{layout}:{}),...(min?{minzoom:min}:{})});
-const cls=(...c)=>['in',['get','class'],['literal',c]],W=(a,b)=>['interpolate',['exponential',1.5],['zoom'],8,a,18,b];
-const empty={type:'FeatureCollection',features:[]},rd={'line-cap':'round','line-join':'round'};
-const txt=(size,font='Noto Sans Regular')=>({'text-field':name,'text-font':[font],'text-size':size}),halo={'text-color':'#07396b','text-halo-color':'#fff','text-halo-width':1.6};
-const style={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-sources:{m:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:empty},j:{type:'geojson',data:empty}},
-layers:[{id:'bg',type:'background',paint:{'background-color':'#edf7f8'}},
-L('green','fill','landcover',{'fill-color':'#cfece6','fill-opacity':.7},['in',['get','class'],['literal',['grass','wood']]]),
-L('park','fill','park',{'fill-color':'#cfece6','fill-opacity':.7}),
-L('water','fill','water',{'fill-color':'#58c6d6'}),
-L('build','fill','building',{'fill-color':'#d5e8ee'},0,0,14),
-L('c3','line','transportation',{'line-color':'#b5d5e0','line-width':W(.5,16)},cls('minor','service'),rd,12.5),
-L('c2','line','transportation',{'line-color':'#8dbfd2','line-width':W(1.6,26)},cls('primary','secondary','tertiary'),rd),
-L('c1','line','transportation',{'line-color':'#3f97b8','line-width':W(3,32)},cls('motorway','trunk'),rd),
-L('r3','line','transportation',{'line-color':'#fff','line-width':W(.2,13)},cls('minor','service'),rd,12.5),
-L('r2','line','transportation',{'line-color':'#fff','line-width':W(.8,22)},cls('primary','secondary','tertiary'),rd),
-L('r1','line','transportation',{'line-color':'#a9e4ea','line-width':W(1.8,27)},cls('motorway','trunk'),rd),
-{id:'alt',type:'line',source:'r',filter:['!',['get','on']],layout:rd,paint:{'line-color':'#7f9db5','line-width':W(4,13)}},
-{id:'case',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':'#04264a','line-width':W(8,24)}},
-{id:'route',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':'#0f6fc6','line-width':W(5,17)}},
-{id:'jam',type:'line',source:'j',layout:rd,paint:{'line-color':['get','c'],'line-width':W(5,17)}},
-L('street','symbol','transportation_name',halo,0,{...txt(13),'symbol-placement':'line'},13),
-L('place','symbol','place',halo,cls('city','town','village','suburb'),txt(['match',['get','class'],'city',19,'town',16,13],'Noto Sans Bold'))]};
-let map=null,me=null;
-if(window.maplibregl){
- try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',true).catch?.(()=>{})}catch(e){}
- try{map=new maplibregl.Map({container:'map',style,center:[34.84,32.165],zoom:12,attributionControl:false});
- map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://openmaptiles.org" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · TomTom'}),'bottom-right');
- const el=document.createElement('div');el.className='me';el.innerHTML='<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M17 5l8 21-8-5-8 5z" fill="#0f6fc6"/></svg>';
- me=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});
- map.on('dragstart',()=>follow=false);map.on('click','alt',e=>{const i=e.features[0]?.properties.i;if(mode==='prev'&&i!=null)pick(i)});
- map.on('style.load',()=>paint())}catch(e){map=null;say('המפה לא נטענה בדפדפן הזה',1)}
-}else say('המפה לא נטענה. צריך חיבור לאינטרנט.',1);
-
+let key=get('tk',''),pos=null,head=null,mode='idle',routes=[],sel=0,dest=null,slot=null,follow=true,speed=0;
 /* ---------- geometry ---------- */
 const R=Math.PI/180,dist=(a,b)=>{const x=(b[0]-a[0])*R*Math.cos((a[1]+b[1])/2*R),y=(b[1]-a[1])*R;return Math.hypot(x,y)*6371000};
 const bear=(a,b)=>(Math.atan2((b[0]-a[0])*Math.cos(a[1]*R),b[1]-a[1])/R+360)%360;
@@ -128,108 +151,251 @@ const at=(r,m)=>{let i=0;while(i<r.pts.length-2&&r.cum[i+1]<m)i++;const s=r.cum[
 const km=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' מ׳':(m/1000).toFixed(m<10000?1:0)+' ק״מ';
 const mins=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' דק׳':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' שע׳'};
 
+/* ---------- map ---------- */
+const DAY={land:'#eef3f1',green:'#c5e8c6',wood:'#b9dfbb',water:'#7fd3de',sand:'#f6ecd0',minor:'#ffffff',mc:'#d5dde2',major:'#ffffff',jc:'#b9c9d6',hwy:'#bfe1f6',hc:'#6fb0d8',b0:'#f3f5f5',b1:'#dce7ee',txt:'#24405a',halo:'#ffffff',rail:'#b9c3ca',tree:'#86c98f',tree2:'#6fbb7c',alt:'#8fb4dc',casing:'#ffffff',route:'#0a6cf0',sky:'#8fc9f0',hor:'#eaf5fb',fog:'#f1f5f5',li:.42};
+const NIGHT={land:'#152231',green:'#17383a',wood:'#143236',water:'#0c4766',sand:'#2a3038',minor:'#33485e',mc:'#1c2c3c',major:'#48617b',jc:'#1c2c3c',hwy:'#4d7fa6',hc:'#1b3a55',b0:'#26394d',b1:'#3a5672',txt:'#d6e6f2',halo:'#152231',rail:'#3b4d5f',tree:'#1f5a4c',tree2:'#246655',alt:'#4d6f94',casing:'#08131f',route:'#35a0ff',sky:'#0b1622',hor:'#21405a',fog:'#152231',li:.3};
+const name=['coalesce',['get','name:he'],['get','name']],empty={type:'FeatureCollection',features:[]},rd={'line-cap':'round','line-join':'round'};
+const cls=(...c)=>['in',['get','class'],['literal',c]],W=(a,b)=>['interpolate',['exponential',1.55],['zoom'],8,a,19,b];
+const L=(id,type,sl,paint,o={})=>({id,type,source:'m','source-layer':sl,paint,...o});
+const mkStyle=c=>{const lb={'text-color':c.txt,'text-halo-color':c.halo,'text-halo-width':1.8},tx=(s,f='Noto Sans Regular')=>({'text-field':name,'text-font':[f],'text-size':s});
+return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',light:{anchor:'map',color:'#ffffff',intensity:c.li,position:[1.3,215,38]},
+sky:{'sky-color':c.sky,'horizon-color':c.hor,'fog-color':c.fog,'sky-horizon-blend':.7,'horizon-fog-blend':.6,'fog-ground-blend':.75},
+sources:{m:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:empty},j:{type:'geojson',data:empty},t:{type:'geojson',data:empty},s:{type:'geojson',data:empty}},
+layers:[{id:'bg',type:'background',paint:{'background-color':c.land}},
+L('sand','fill','landcover',{'fill-color':c.sand},{filter:cls('sand')}),
+L('wood','fill','landcover',{'fill-color':c.wood,'fill-opacity':.8},{filter:cls('wood')}),
+L('grass','fill','landcover',{'fill-color':c.green,'fill-opacity':.9},{filter:cls('grass')}),
+L('park','fill','park',{'fill-color':c.green,'fill-opacity':.7}),
+L('pitch','fill','landuse',{'fill-color':c.wood},{filter:cls('pitch','stadium','cemetery')}),
+L('water','fill','water',{'fill-color':c.water}),
+L('river','line','waterway',{'line-color':c.water,'line-width':W(1,8)}),
+L('path','line','transportation',{'line-color':c.mc,'line-width':W(.4,5),'line-dasharray':[1,1.6]},{filter:cls('path'),layout:rd,minzoom:15}),
+L('c3','line','transportation',{'line-color':c.mc,'line-width':W(.5,30)},{filter:cls('minor','service'),layout:rd,minzoom:13}),
+L('c2','line','transportation',{'line-color':c.jc,'line-width':W(1.6,44)},{filter:cls('primary','secondary','tertiary'),layout:rd}),
+L('c1','line','transportation',{'line-color':c.hc,'line-width':W(3,52)},{filter:cls('motorway','trunk'),layout:rd}),
+L('r3','line','transportation',{'line-color':c.minor,'line-width':W(.3,26)},{filter:cls('minor','service'),layout:rd,minzoom:12.5}),
+L('r2','line','transportation',{'line-color':c.major,'line-width':W(.9,39)},{filter:cls('primary','secondary','tertiary'),layout:rd}),
+L('r1','line','transportation',{'line-color':c.hwy,'line-width':W(2,46)},{filter:cls('motorway','trunk'),layout:rd}),
+L('rail','line','transportation',{'line-color':c.rail,'line-width':W(.6,6),'line-dasharray':[3,2]},{filter:cls('rail','transit')}),
+{id:'alt',type:'line',source:'r',filter:['!',['get','on']],layout:rd,paint:{'line-color':c.alt,'line-width':W(5,20)}},
+{id:'glow',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':c.route,'line-width':W(18,80),'line-blur':W(12,50),'line-opacity':c===NIGHT?.5:0}},
+{id:'case',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':c.casing,'line-width':W(9,34)}},
+{id:'route',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':c.route,'line-width':W(6,25)}},
+{id:'jam',type:'line',source:'j',layout:rd,paint:{'line-color':['get','c'],'line-width':W(6,25)}},
+L('street','symbol','transportation_name',lb,{layout:{...tx(['interpolate',['linear'],['zoom'],13,12,18,17]),'symbol-placement':'line'},minzoom:13}),
+{id:'tr',type:'fill-extrusion',source:'t',minzoom:15,paint:{'fill-extrusion-color':['match',['get','k'],0,c.tree,c.tree2],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.9}},
+L('b3','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,c.b0,60,c.b1],'fill-extrusion-height':['interpolate',['linear'],['zoom'],14.2,0,15.2,['coalesce',['get','render_height'],6]],'fill-extrusion-base':['interpolate',['linear'],['zoom'],14.2,0,15.2,['coalesce',['get','render_min_height'],0]],'fill-extrusion-opacity':.88},{minzoom:14.2,filter:['!=',['get','hide_3d'],true]}),
+{id:'rtop',type:'line',source:'r',filter:['get','on'],layout:rd,paint:{'line-color':c.route,'line-width':W(6,25),'line-opacity':.38}},
+{id:'jtop',type:'line',source:'j',layout:rd,paint:{'line-color':['get','c'],'line-width':W(6,25),'line-opacity':.75}},
+{id:'sig',type:'symbol',source:'s',minzoom:14.8,layout:{'icon-image':'sig','icon-size':['interpolate',['linear'],['zoom'],15,.42,18,1],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':true}},
+L('poi','symbol','poi',lb,{minzoom:15.6,filter:['all',['has','name'],['<=',['get','rank'],20]],layout:{...tx(13),'icon-image':['match',['get','class'],['restaurant','cafe','fast_food','bar','ice_cream','bakery'],'p-food',['fuel'],'p-fuel',['hospital','pharmacy','clinic','doctors'],'p-med',['park','garden','playground'],'p-park','p-any'],'icon-size':.5,'text-anchor':'top','text-offset':[0,.8],'text-optional':true,'text-max-width':8}}),
+L('place','symbol','place',lb,{filter:cls('city','town','village','suburb'),maxzoom:15,layout:tx(['match',['get','class'],'city',20,'town',17,14],'Noto Sans Bold')})]}};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x);return x.getImageData(0,0,w,h)};
+const icon=id=>id==='sig'?cv(56,128,x=>{x.fillStyle='#5b6b78';x.fillRect(25,84,6,42);x.fillStyle='#fff';x.beginPath();x.roundRect(6,2,44,90,16);x.fill();x.fillStyle='#17222d';x.beginPath();x.roundRect(9,5,38,84,13);x.fill();[['#ff4d42',20],['#ffc02e',47],['#2fd06b',74]].forEach(([c,y])=>{x.fillStyle=c;x.beginPath();x.arc(28,y,10,0,7);x.fill()})})
+:cv(48,48,x=>{x.fillStyle='#fff';x.beginPath();x.arc(24,24,23,0,7);x.fill();x.fillStyle={'p-food':'#f08a24','p-fuel':'#0a66d8','p-med':'#e0463c','p-park':'#3da65a'}[id]||'#6f8aa3';x.beginPath();x.arc(24,24,19,0,7);x.fill();x.fillStyle='#fff';if(id==='p-med'){x.fillRect(21,13,6,22);x.fillRect(13,21,22,6)}else if(id==='p-food'){x.fillRect(16,13,3,22);x.fillRect(28,13,5,13);x.fillRect(29,13,3,22)}else if(id==='p-fuel'){x.fillRect(16,13,12,22);x.fillRect(30,18,3,13);x.fillStyle='#0a66d8';x.fillRect(19,16,6,6)}else{x.beginPath();x.arc(24,id==='p-park'?20:24,id==='p-park'?8:7,0,7);x.fill();if(id==='p-park')x.fillRect(22,24,4,11)}});
+let map=null,me=null,flat=get('flat',false),theme=get('theme','auto'),night=null;
+const land=()=>innerWidth>innerHeight&&innerWidth>=640,pan=()=>$('dock').offsetWidth+16,dockH=()=>$('dock').offsetHeight+18;
+const isNight=()=>{if(theme!=='auto')return theme==='night';const n=new Date(),d=(n-new Date(n.getFullYear(),0,0))/864e5,p=pos||[34.84,32.165],dec=-23.44*Math.cos((d+10)*2*Math.PI/365)*Math.PI/180,h=((n.getUTCHours()+n.getUTCMinutes()/60+p[0]/15)-12)*15*Math.PI/180,la=p[1]*Math.PI/180;return Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(h)<-.02};
+function look(){const n=isNight();if(n===night)return;night=n;document.body.classList.toggle('n',n);document.querySelector('meta[name=theme-color]').content=n?'#101c2a':'#eef3f4';map?.setStyle(mkStyle(n?NIGHT:DAY),{diff:false})}
+const dim=()=>$('dim').textContent=flat?'3D':'2D';
+const home=(z=16.4)=>map?.easeTo({center:pos,zoom:z,pitch:flat?0:58,bearing:flat?0:-18,offset:land()?[pan()/2,40]:[0,-dockH()/2+40],duration:1200});
+function initMap(){if(!window.maplibregl)return say('המפה לא נטענה. צריך חיבור לאינטרנט.',1);
+ try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',true).catch?.(()=>{})}catch(e){}
+ try{night=isNight();document.body.classList.toggle('n',night);map=new maplibregl.Map({container:'map',style:mkStyle(night?NIGHT:DAY),center:pos||[34.84,32.165],zoom:15.6,pitch:flat?0:58,bearing:flat?0:-18,maxPitch:70,antialias:true,attributionControl:false});window.__map=map;
+ map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.tomtom.com" target="_blank" rel="noopener">© TomTom</a>'}),'bottom-right');
+ const el=document.createElement('div');el.className='me';el.innerHTML='<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="#0a6cf0" opacity=".22"/><circle cx="27" cy="27" r="19" fill="#fff"/><path d="M27 12l10.500 27L27 33.500 16.500 39z" fill="#0a6cf0"/></svg>';
+ me=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});
+ map.on('styleimagemissing',e=>{if(!map.hasImage(e.id)&&/^(sig|p-)/.test(e.id))map.addImage(e.id,icon(e.id),{pixelRatio:1})});
+ map.on('dragstart',()=>follow=false);map.on('click','alt',e=>{const i=e.features[0]?.properties.i;if(mode==='prev'&&i!=null)pick(i)});
+ map.on('style.load',()=>{for(const i of['sig','p-food','p-fuel','p-med','p-park','p-any'])if(!map.hasImage(i))map.addImage(i,icon(i));paint();street()});map.on('moveend',()=>{if(map.getZoom()>14.7){const c=map.getCenter();want([c.lng,c.lat])}})}catch(e){map=null;say('המפה לא נטענה בדפדפן הזה',1)}}
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',dockH()+'px')).observe($('dock'));
+setInterval(look,60000);
+
+/* ---------- traffic lights and trees (OpenStreetMap, Overpass) ---------- */
+const C=.012,cells=new Map(),todo=[];let osmBusy=false,osmWait=0,sigs=[];
+const ck=p=>Math.floor(p[0]/C)+','+Math.floor(p[1]/C);
+function want(p){const k=ck(p);if(cells.has(k)||todo.includes(k))return;todo.push(k);while(todo.length>3)todo.shift();osm()}
+async function osm(){if(osmBusy||!todo.length||Date.now()<osmWait)return;osmBusy=true;const k=todo.shift(),[x,y]=k.split(',').map(Number),b=[y*C-.001,x*C-.001,(y+1)*C+.001,(x+1)*C+.001].map(v=>v.toFixed(4)).join(',');
+ try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json][timeout:15];(node[highway=traffic_signals]('+b+');node[natural=tree]('+b+'););out 2500;'),{signal:ac.signal});clearTimeout(t);if(!r.ok)throw 0;const j=await r.json(),s=[],tr=[];
+  for(const e of j.elements||[]){const p=[e.lon,e.lat];if(e.tags?.highway==='traffic_signals'){if(!s.some(q=>dist(q,p)<16))s.push(p)}else if(tr.length<900)tr.push([p,e.id])}
+  cells.set(k,{s,tr});if(cells.size>9)cells.delete(cells.keys().next().value);street()}catch(e){osmWait=Date.now()+60000}
+ osmBusy=false;if(todo.length)setTimeout(osm,1500)}
+function street(){const all=[...cells.values()];sigs=[];all.forEach(c=>c.s.forEach(p=>{if(!sigs.some(q=>dist(q,p)<16))sigs.push(p)}));if(!map?.getSource?.('s'))return;
+ map.getSource('s').setData({type:'FeatureCollection',features:sigs.map(p=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:p}}))});
+ const f=[];all.forEach(c=>c.tr.forEach(([p,id])=>{const v=id%5,ring=(r)=>{const o=[];for(let i=0;i<=8;i++){const a=i/8*2*Math.PI;o.push([p[0]+Math.cos(a)*r/(111320*Math.cos(p[1]*Math.PI/180)),p[1]+Math.sin(a)*r/110540])}return[o]},add=(r,b,h)=>f.push({type:'Feature',properties:{b,h,k:v%2},geometry:{type:'Polygon',coordinates:ring(r)}});const h=5+v*.7;add(2.3+v*.15,1.8,h-1.4);add(1.4,h-1.4,h)}));
+ map.getSource('t').setData({type:'FeatureCollection',features:f})}
+
 /* ---------- TomTom ---------- */
-let key=get('tk',''),pos=null,head=null,mode='idle',routes=[],sel=0,dest=null,slot=null,follow=true;
-async function tt(url){let r;try{r=await fetch('https://api.tomtom.com'+url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key))}catch(e){throw Error('אין חיבור לשרת המסלולים')}
+async function tt(url,o){let r;try{r=await fetch('https://api.tomtom.com'+url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key),o)}catch(e){throw Error('אין חיבור לשרת המסלולים')}
  if(r.status===401||r.status===403)throw Error('המפתח של TomTom לא עובד. בודקים בהגדרות.');if(r.status===429)throw Error('המכסה החינמית נגמרה בינתיים');if(!r.ok)throw Error('לא נמצא מסלול או יעד');return r.json()}
 async function search(q){const c=pos||[34.84,32.165],j=await tt('/search/2/search/'+encodeURIComponent(q)+'.json?limit=6&countrySet=IL&language=he-IL&lat='+c[1]+'&lon='+c[0]);
  return(j.results||[]).filter(x=>x.position).map(x=>({n:x.poi?.name||x.address?.freeformAddress||q,a:x.address?.freeformAddress||'',p:[x.position.lon,x.position.lat],m:x.dist}))}
 const SKIP=/^(DEPART|FOLLOW|STRAIGHT)$/;
-async function calc(from,to,alts){const j=await tt('/routing/1/calculateRoute/'+from[1]+','+from[0]+':'+to[1]+','+to[0]+'/json?traffic=true&routeType=fastest&travelMode=car&instructionsType=coded&language=he-IL&sectionType=traffic&maxAlternatives='+alts+(head!=null?'&vehicleHeading='+Math.round(head)%360:''));
+async function calc(from,to,alts,o={}){const j=await tt('/routing/1/calculateRoute/'+[from,...(o.via||[]),to].map(p=>p[1]+','+p[0]).join(':')+'/json?'+(o.arr?'arriveAt='+encodeURIComponent(o.arr)+'&':'')+'traffic='+!o.walk+'&routeType=fastest&travelMode='+(o.walk?'pedestrian':'car')+'&instructionsType=coded&language=he-IL&sectionType=traffic&maxAlternatives='+alts+(head!=null&&!o.walk&&!o.arr?'&vehicleHeading='+Math.round(head)%360:''));
  const out=(j.routes||[]).map(x=>{const pts=x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
   const len=cum[cum.length-1],s=x.summary,k=len/(s.lengthInMeters||len);
-  return{pts,cum,len,t:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,
+  return{pts,cum,len,dep:s.departureTime,t:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,
    ins:(x.guidance?.instructions||[]).map(g=>({at:(g.routeOffsetInMeters||0)*k,t:g.travelTimeInSeconds||0,m:g.maneuver||'',s:g.street||(g.roadNumbers||[]).join(' ')||'',x:g.roundaboutExitNumber})),
    jam:(x.sections||[]).filter(z=>z.sectionType==='TRAFFIC'&&z.magnitudeOfDelay>0).map(z=>({a:z.startPointIndex,b:z.endPointIndex,l:z.magnitudeOfDelay}))}}).filter(r=>r.pts.length>1);
  if(!out.length)throw Error('לא נמצא מסלול');return out.sort((a,b)=>a.t-b.t)}
 function paint(){if(!map?.getSource?.('r'))return;const line=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'LineString',coordinates:c}});
  map.getSource('r').setData({type:'FeatureCollection',features:routes.map((r,i)=>line(r.pts,{on:i===sel,i})).filter(f=>mode==='prev'||f.properties.on)});
- map.getSource('j').setData({type:'FeatureCollection',features:(routes[sel]?.jam||[]).map(z=>line(routes[sel].pts.slice(z.a,z.b+1),{c:z.l===1?'#f2a33a':'#e2483d'})).filter(f=>f.geometry.coordinates.length>1)})}
+ map.getSource('j').setData({type:'FeatureCollection',features:(routes[sel]?.jam||[]).map(z=>line(routes[sel].pts.slice(z.a,z.b+1),{c:z.l===1?'#ffa21f':'#ef3e33'})).filter(f=>f.geometry.coordinates.length>1)})}
 
 /* ---------- places ---------- */
-let places=get('places',[{n:'בית',i:'home'},{n:'עבודה',i:'work'}]);
-function tiles(){const b=$('idle');b.textContent='';places.forEach((x,i)=>{const e=document.createElement('button');e.className='tile'+(x.p?'':' e');e.innerHTML=svg(P[x.i]||P.pin);const s=document.createElement('span');s.textContent=x.p?x.n:'הגדרת '+x.n;e.append(s);
- let h,held;e.onpointerdown=()=>{held=false;h=setTimeout(()=>{held=true;if(x.p&&x.i){delete x.p}else if(x.p)places.splice(i,1);put('places',places);tiles();say('הוסר')},900)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>clearTimeout(h);e.oncontextmenu=v=>v.preventDefault();
- e.onclick=()=>{if(held)return;if(x.p)plan(x);else{slot=i;$('q').placeholder='הכתובת של '+x.n;$('q').focus()}};b.append(e)})}
+let places=get('places',[{n:'בית',i:'home'},{n:'עבודה',i:'work'}]),lists=null,park=get('park',null),pkM=null;const etas=new Map();
+Object.assign(P,{clock:'<circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/>',car:'<path d="M5 22v-6l3-8h16l3 8v6zM5 16h22M8 22v4M24 22v4"/>',note:'<path d="M12 24V7l14-3v17"/><circle cx="8.500" cy="24" r="3.500"/><circle cx="22.500" cy="21" r="3.500"/>',pen:'<path d="M6 26l2-7L22 5l5 5-14 14z"/>',fuel:'<path d="M6 28V6h12v22M4 28h16M9 10h6v5H9zM18 16h3v7a2.500 2.500 0 0 0 5 0V12l-4-4"/>',cup:'<path d="M6 11h17v9a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7zM23 13h2a4 4 0 0 1 0 8h-2M11 4v3M17 4v3"/>',food:'<path d="M9 4v24M5 4v6a4 4 0 0 0 8 0V4M23 28V4c-4 2-5 7-5 12h5"/>',sun:'<circle cx="16" cy="16" r="6"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M9 23l-2 2"/>',rain:'<path d="M9 19a6 6 0 0 1 1-12 8 8 0 0 1 14 4 4 4 0 0 1 0 8zM11 24l-1 3M17 24l-1 3M23 24l-1 3"/>',cloud:'<path d="M9 23a6 6 0 0 1 1-12 8 8 0 0 1 14 4 4 4 0 0 1 0 8z"/>'});
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tool=(i,t,f)=>{const e=E('button');e.innerHTML=svg(P[i]);e.append(E('span','',t));e.onclick=f;return e};
+const setPlace=i=>{slot=i;$('d2').close();$('q').placeholder='הכתובת של '+places[i].n;$('q').focus()};
+function tiles(){const b=$('grid');b.textContent='';places.forEach((x,i)=>{const e=E('button','pl'),im=x.pl?.img;if(im){const m=E('img');m.src=im;m.alt='';e.append(m)}else{const m=E('i');m.innerHTML=svg(P[x.i]||P.pin);e.append(m)}
+ const d=E('span'),t=etas.get(x.n);d.append(E('b','',x.n),E('small','',!x.p?'הגדרת כתובת':[t&&mins(t.t),x.pl?.n||(t?'':'ניווט')].filter(Boolean).join(' · ')));e.append(d);e.onclick=()=>x.p?ride(x):setPlace(i);b.append(e)});
+ const t=$('tools');t.textContent='';t.append(tool('pen','מקומות ומוזיקה',edit),park?tool('car','הרכב שלי',toCar):tool('car','חניתי כאן',()=>parkHere(true)),tool('clock','מתי לצאת',leave));if(get('trip',null)?.s?.length)t.append(tool('note','הנסיעה האחרונה',()=>trip(get('trip',null))));
+ pkM?.remove();pkM=null;if(park&&map&&window.maplibregl)pkM=new maplibregl.Marker({element:E('div','pk','P')}).setLngLat(park.p).addTo(map)}
+let etaAt=0;async function etaAll(){if(!key||!pos||mode!=='idle'||Date.now()-etaAt<9e5)return;etaAt=Date.now();for(const x of places.filter(x=>x.p&&dist(pos,x.p)>200).slice(0,4)){try{etas.set(x.n,(await calc(pos,x.p,0))[0])}catch(e){break}}tiles()}
+// one tap: route and playlist together
+async function ride(x){if(!x.pl)return plan(x);speak('מחשב מסלול');if(tok)play({context_uri:x.pl.uri}).catch(e=>say(e.message));if(await plan(x))begin(false)}
+async function getLists(){if(lists)return lists;const j=await sp('GET','/me/playlists?limit=50');return lists=(j?.items||[]).filter(Boolean).map(x=>({n:x.name,uri:x.uri,img:x.images?.[0]?.url||''}))}
+const sheet=(t)=>{$('t2').textContent=t;const b=$('b2');b.textContent='';if(!$('d2').open)$('d2').showModal();return b};
+async function edit(){const b=sheet('מקומות ומוזיקה');b.append(E('p','','בוחרים פלייליסט לכל מקום. אחר כך לחיצה אחת עליו מתחילה גם ניווט וגם מוזיקה.'));let L=[],er='';if(tok)try{L=await getLists()}catch(e){er=e.message}else er='כדי לבחור פלייליסטים צריך לחבר את ספוטיפיי';if(er)b.append(E('p','',er));
+ places.forEach((x,i)=>{const d=E('div','edt'),n=E('input'),s=E('select');n.value=x.n;n.maxLength=20;n.setAttribute('aria-label','שם המקום');n.onchange=()=>{x.n=n.value.trim()||x.n;put('places',places);tiles()};
+  s.setAttribute('aria-label','פלייליסט ל'+x.n);const all=x.pl&&!L.some(l=>l.uri===x.pl.uri)?[x.pl,...L]:L;s.append(new Option('בלי מוזיקה',''),...all.map(l=>new Option(l.n,l.uri)));s.value=x.pl?.uri||'';s.onchange=()=>{const l=all.find(l=>l.uri===s.value);if(l)x.pl=l;else delete x.pl;put('places',places);tiles()};
+  const r=E('div','row'),a=E('button','btn q',x.p?'החלפת כתובת':'הגדרת כתובת'),k=E('button','btn q','מחיקה');a.onclick=()=>setPlace(i);k.onclick=()=>{places.splice(i,1);put('places',places);tiles();edit()};r.append(a,k);d.append(n,s,r);b.append(d)});
+ const ad=E('button','btn','מקום חדש');ad.onclick=()=>{places.push({n:'מקום חדש'});put('places',places);tiles();edit()};b.append(ad)}
+// parking
+function parkHere(ask){if(!pos){locate();return say('מאתר אותך… נסו שוב בעוד רגע')}park={p:pos.slice(),t:Date.now()};put('park',park);tiles();if(ask)say('שמרתי איפה הרכב')}
+function toCar(){const b=sheet('הרכב שלי');b.append(E('p','','נשמר ב־'+new Date(park.t).toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'})+(pos?', '+km(dist(pos,park.p))+' ממך':'')));const r=E('div','row'),a=E('button','btn','הליכה לרכב'),c=E('button','btn q','מצאתי, למחוק');a.onclick=()=>{$('d2').close();plan({n:'הרכב שלי',p:park.p,walk:true})};c.onclick=()=>{park=null;put('park',null);tiles();$('d2').close()};r.append(a,c);b.append(r);const m=E('button','btn q','חניתי במקום אחר: כאן');m.onclick=()=>{parkHere(true);$('d2').close()};b.append(m)}
+// when to leave
+function leave(){const b=sheet('מתי לצאת?'),P2=places.filter(x=>x.p);if(!P2.length){b.append(E('p','','קודם שומרים מקום אחד לפחות.'));return}
+ const s=E('select'),t=E('input'),o=E('div'),g=E('button','btn','בדיקה');s.id='lw';t.id='lt';P2.forEach((x,i)=>s.append(new Option(x.n,i)));t.type='time';t.value='08:00';const l1=E('label','','לאן'),l2=E('label','','להגיע עד');l1.htmlFor='lw';l2.htmlFor='lt';o.setAttribute('aria-live','polite');b.append(l1,s,l2,t,g,o);
+ g.onclick=async()=>{if(!pos){locate();return o.textContent='מאתר אותך… נסו שוב בעוד רגע'}if(!t.value)return;const d=new Date(),[h,m]=t.value.split(':');d.setHours(+h,+m,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);o.textContent='בודק…';
+  try{const r=(await calc(pos,P2[+s.value].p,0,{arr:d.toISOString().slice(0,19)+'Z'}))[0],dep=r.dep?new Date(r.dep):new Date(d-r.t*1000),late=dep<Date.now();o.textContent='';o.append(E('h2','',late?'כדאי לצאת עכשיו':'לצאת ב־'+dep.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(dep.getDate()!==new Date().getDate()?' מחר':'')),E('p','','הנסיעה צפויה לקחת '+mins(r.t)+', לפי הפקקים שרגילים להיות אז.'))}catch(e){o.textContent=e.message}}}
 $('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;if(!key)return settings();$('q').blur();say('מחפש…',1);
  try{const r=await search(q),l=$('list');say(r.length?'':'לא מצאתי. נסו לכתוב גם את שם העיר.');l.textContent='';l.hidden=!r.length;
  for(const x of r){const d=document.createElement('div');d.className='res';const g=document.createElement('button');g.className='goo';const b=document.createElement('b'),s=document.createElement('small');b.textContent=x.n;s.textContent=[x.a!==x.n&&x.a,x.m&&km(x.m)].filter(Boolean).join(' · ');g.append(b,s);
   const done=()=>{l.hidden=true;$('q').value='';$('q').placeholder='לאן נוסעים?'};
-  g.onclick=()=>{done();if(slot!=null){places[slot].p=x.p;put('places',places);slot=null;tiles();say('נשמר')}else plan(x)};d.append(g);
+  g.onclick=()=>{done();if(slot!=null){places[slot].p=x.p;if(places[slot].n==='מקום חדש')places[slot].n=x.n.slice(0,20);put('places',places);slot=null;etaAt=0;etaAll();tiles();say('נשמר')}else plan(x)};d.append(g);
   if(slot==null){const v=document.createElement('button');v.className='sv';v.textContent='שמירה';v.onclick=()=>{places.push({n:x.n,p:x.p});put('places',places);tiles();done();say('נשמר')};d.append(v)}l.append(d)}}catch(x){say(x.message)}};
 $('q').oninput=()=>{if(!$('q').value){$('list').hidden=true}};
 
 /* ---------- screens ---------- */
-function show(m){mode=m;$('idle').hidden=$('find').hidden=m!=='idle';$('prev').hidden=m!=='prev';$('nav').hidden=$('turn').hidden=m!=='nav';$('set').hidden=m==='nav';if(m!=='idle')$('list').hidden=true;if(m==='idle'){routes=[];slot=null}paint();setTimeout(()=>map?.resize(),0)}
+function show(m){mode=m;document.body.classList.toggle('pv',m==='prev'||m==='trip');document.body.classList.toggle('drv',m==='nav');clearTrip();$('trip').hidden=m!=='trip';$('idle').hidden=$('find').hidden=m!=='idle';$('prev').hidden=m!=='prev';$('nav').hidden=$('turn').hidden=m!=='nav';$('set').hidden=m==='nav';$('side').hidden=(m==='prev'||m==='trip')&&!land();$('spd').hidden=m!=='nav';if(m!=='idle')$('list').hidden=true;if(m==='idle'){routes=[];slot=null}paint();if(m==='nav')$('dp').close()}
 async function plan(x){if(!key)return settings();if(!pos){say('מאתר אותך…',1);locate();for(let i=0;i<30&&!pos;i++)await new Promise(r=>setTimeout(r,500));if(!pos)return say('אין מיקום. צריך לאשר גישה למיקום בדפדפן.')}
- say('בודק פקקים ומחפש את הדרך המהירה…',1);try{const r=await calc(pos,x.p,2);if(mode==='nav')return;dest=x;routes=r;sel=0;show('prev');say('');$('pn').textContent=x.n;$('wz').href='https://waze.com/ul?ll='+x.p[1]+','+x.p[0]+'&navigate=yes';pick(0)}catch(e){say(e.message)}}
+ say('בודק פקקים ומחפש את הדרך המהירה…',1);try{const r=await calc(pos,x.p,x.walk||x.via?0:2,{walk:x.walk,via:x.via});if(mode==='nav')return;dest={...x};routes=r;sel=0;show('prev');say('');$('pn').textContent=x.n;$('wz').href='https://waze.com/ul?ll='+x.p[1]+','+x.p[0]+'&navigate=yes';$('wz').hidden=!!x.walk;stopsUI();weather(x,r[0].t);pick(0);return true}catch(e){say(e.message)}}
 function pick(i){sel=i;const b=$('rts');b.textContent='';routes.forEach((r,k)=>{const e=document.createElement('button');e.className='rt';e.setAttribute('aria-pressed',k===sel);const t=document.createElement('b'),s=document.createElement('span');t.textContent=mins(r.t);s.textContent=(k===0?'הכי מהיר · ':'')+km(r.len)+(r.delay>60?' · עיכוב '+mins(r.delay):'');e.append(t,s);e.onclick=()=>pick(k);b.append(e)});paint();
- if(map){const bb=new maplibregl.LngLatBounds();routes[i].pts.forEach(p=>bb.extend(p));setTimeout(()=>map.fitBounds(bb,{padding:{top:40,bottom:50,left:90,right:40},pitch:0,bearing:0,duration:600}),60)}}
+ if(map){const bb=new maplibregl.LngLatBounds();routes[i].pts.forEach(p=>bb.extend(p));setTimeout(()=>map.fitBounds(bb,{padding:land()?{top:50,bottom:50,left:pan()+50,right:90}:{top:70,bottom:dockH()+30,left:45,right:45},pitch:0,bearing:0,duration:900}),60)}}
 $('back').onclick=()=>show('idle');
+// weather at arrival (Open-Meteo)
+async function weather(x,sec){const w=$('wx');w.hidden=true;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+x.p[1].toFixed(2)+'&longitude='+x.p[0].toFixed(2)+'&hourly=temperature_2m,precipitation_probability,weather_code&timeformat=unixtime&timezone=UTC&forecast_days=3');if(!r.ok)return;const h=(await r.json()).hourly,t=Date.now()/1000+sec;let i=0;h.time.forEach((v,k)=>{if(Math.abs(v-t)<Math.abs(h.time[i]-t))i=k});const c=h.weather_code[i],p=h.precipitation_probability[i];w.innerHTML=svg(c>=51?P.rain:c>=2?P.cloud:P.sun);w.append(E('span','',Math.round(h.temperature_2m[i])+'° ביעד כשתגיעו'+(p>=20?', '+p+'% סיכוי לגשם':'')));w.hidden=false}catch(e){}}
+// stops along the route
+const STOP=[['fuel','דלק','petrol station'],['cup','קפה','cafe'],['food','אוכל','restaurant']];
+function stopsUI(){const b=$('stops');b.textContent='';b.hidden=!!dest.walk;if(dest.via){b.append(tool('pin','ביטול העצירה',()=>{const d={...dest};delete d.via;plan(d)}));return}STOP.forEach(([i,t,q])=>b.append(tool(i,t,()=>findStop(t,q))))}
+async function findStop(t,q){const r=routes[sel];if(!r)return;const b=sheet(t+' בדרך');b.append(E('p','','מחפש…'));let i0=mode==='nav'?idx:0;const left=r.pts.slice(i0),st=Math.max(1,Math.ceil(left.length/300)),pts=left.filter((p,i)=>i%st===0||i===left.length-1).map(p=>({lat:p[1],lon:p[0]}));
+ try{const j=await tt('/search/2/searchAlongRoute/'+encodeURIComponent(q)+'.json?maxDetourTime=900&limit=6&language=he-IL',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({route:{points:pts}})});b.textContent='';const l=(j.results||[]).filter(x=>x.position);if(!l.length)b.append(E('p','','לא מצאתי על המסלול הזה'));
+  l.sort((a,c)=>(a.detourTime||0)-(c.detourTime||0)).forEach(x=>{const e=E('button','pl'),i=E('i'),d=E('span');i.innerHTML=svg(P[STOP.find(s=>s[1]===t)[0]]);d.append(E('b','',x.poi?.name||t),E('small','',(x.detourTime>30?'מוסיף '+mins(x.detourTime):'ממש על הדרך')+(x.address?.streetName?' · '+x.address.streetName:'')));e.append(i,d);e.onclick=async()=>{$('d2').close();dest.via=[[x.position.lon,x.position.lat]];if(mode==='nav'){last=0;off=0;busy=false;if(simT){end();plan(dest)}else again(false)}else plan(dest)};b.append(e)})}catch(e){b.textContent='';b.append(E('p','',e.message))}}
+const parked=()=>simT||speed<=2||(say('נפתח כשעומדים, בשביל הבטיחות'),false);
+$('st1').onclick=()=>{if(!parked())return;const b=sheet('עצירה בדרך');STOP.forEach(([i,t,q])=>{const e=E('button','btn q',t);e.onclick=()=>findStop(t,q);b.append(e)})};
+// on my way
+$('sh1').onclick=()=>{if(!parked())return;share()};
+function share(){const b=sheet('אני בדרך'),i=st?.is_playing&&st.item,txt='אני בדרך'+(dest?.n&&dest.n!=='הרכב שלי'?' ל'+dest.n:'')+'! אגיע בערך ב־'+arrT+(i?'. שומע עכשיו: '+i.name+', '+who(i):''),ppl=get('ppl',[]);b.append(E('div','bub',txt),E('p','','הוואטסאפ ייפתח עם ההודעה, ושם לוחצים שליחה.'));
+ const go=n=>{location.href='https://wa.me/'+n+'?text='+encodeURIComponent(txt)},r=E('div','box');ppl.forEach((p,k)=>{const w=E('div','row'),a=E('button','btn',p.n),x=E('button','btn q','הסרה');x.style.flex='0 0 auto';a.onclick=()=>go(p.t);x.onclick=()=>{ppl.splice(k,1);put('ppl',ppl);share()};w.append(a,x);r.append(w)});b.append(r);
+ const o=E('button','btn'+(ppl.length?' q':''),'בחירת איש קשר בוואטסאפ');o.onclick=()=>go('');b.append(o);
+ const f=E('form','edt'),n=E('input'),t=E('input'),s=E('button','btn q','שמירת איש קשר קבוע');n.placeholder='שם';n.required=true;n.maxLength=20;n.setAttribute('aria-label','שם');t.placeholder='מספר טלפון';t.type='tel';t.required=true;t.setAttribute('aria-label','מספר טלפון');f.append(n,t,s);f.onsubmit=e=>{e.preventDefault();let d=t.value.replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);if(d.length<9)return t.focus();ppl.push({n:n.value.trim(),t:d});put('ppl',ppl);share()};b.append(f)}
+// soundtrack of the drive
+let rec=null,tms=[],arrT='';
+const song1=()=>{const i=st?.item,p=lastP;if(!rec||!i||!st.is_playing||!p||rec.s[rec.s.length-1]?.u===i.uri)return;rec.s.push({n:i.name,a:who(i),u:i.uri,g:pic(i)||'',t:Date.now(),p})};
+let lastP=null;const track=p=>{lastP=p;if(!rec)return;const l=rec.l[rec.l.length-1];if(!l||dist(l,p)>25)rec.l.push(p.map(v=>+v.toFixed(5)));if(!rec.s.length)song1()};
+const clearTrip=()=>{tms.forEach(m=>m.remove());tms=[]};
+function trip(t){if(!t?.s?.length)return;routes=[{pts:t.l.length>1?t.l:[t.s[0].p,t.s[0].p],jam:[]}];sel=0;show('trip');$('ti').textContent=(t.s.length===1?'שיר אחד':t.s.length+' שירים')+' ב־'+mins((t.e-t.b)/1000);const b=$('tl');b.textContent='';t.s.forEach(x=>{const r=E('div','tr');if(x.g){const m=E('img');m.src=x.g;m.alt='';r.append(m)}const d=E('div');d.style.flex=1;d.append(E('b','',x.n),E('small','',x.a));r.append(d,E('small','',new Date(x.t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})));b.append(r);if(map){const m=E(x.g?'img':'div','tm');if(x.g){m.src=x.g;m.alt=x.n}tms.push(new maplibregl.Marker({element:m}).setLngLat(x.p).addTo(map))}});
+ $('tsv').textContent=t.saved?'נשמר בספוטיפיי':'שמירה כפלייליסט';$('tsv').disabled=!!t.saved;if(map){const bb=new maplibregl.LngLatBounds();[...t.l,...t.s.map(x=>x.p)].forEach(p=>bb.extend(p));setTimeout(()=>map.fitBounds(bb,{padding:land()?{top:70,bottom:70,left:pan()+70,right:110}:{top:90,bottom:dockH()+50,left:60,right:60},pitch:flat?0:30,bearing:0,maxZoom:16.5,duration:1000}),60)}
+ $('tsv').onclick=async()=>{if(!tok)return login();if(!tok.s?.includes('playlist-modify-private')){put('back','trip');say('ספוטיפיי תבקש אישור לשמור פלייליסט',1);return setTimeout(login,1200)}
+  try{const uris=[...new Set(t.s.map(x=>x.u))].filter(u=>u.startsWith('spotify:track:'));if(!uris.length)return say('אין שירים לשמירה');const p=await sp('POST','/me/playlists',{name:'הנסיעה של '+new Date(t.b).toLocaleDateString('he-IL'),public:false,description:'נוצר ביוצאים לדרך'});await sp('POST','/playlists/'+p.id+'/items',{uris:uris.slice(0,100)});t.saved=true;put('trip',t);lists=null;$('tsv').textContent='נשמר בספוטיפיי';$('tsv').disabled=true}catch(e){say(e.message)}}}
+$('tx').onclick=()=>{show('idle');if(pos)home()};$('x3').onclick=()=>$('d2').close();
 
 /* ---------- driving ---------- */
 let idx=0,off=0,spoken={},last=0,busy=false,simT=null,simAt=0,lock=null,voice=get('voice',true),gen=0;
-const TXT={KEEP_RIGHT:'היצמדו לימין',BEAR_RIGHT:'פנו קלות ימינה',TURN_RIGHT:'פנו ימינה',SHARP_RIGHT:'פנו חדה ימינה',KEEP_LEFT:'היצמדו לשמאל',BEAR_LEFT:'פנו קלות שמאלה',TURN_LEFT:'פנו שמאלה',SHARP_LEFT:'פנו חדה שמאלה',MAKE_UTURN:'בצעו פניית פרסה',TRY_MAKE_UTURN:'בצעו פניית פרסה כשאפשר',ENTER_MOTORWAY:'עלו לכביש המהיר',ENTER_FREEWAY:'עלו לכביש המהיר',ENTER_HIGHWAY:'עלו לכביש',ENTRANCE_RAMP:'עלו למחלף',TAKE_EXIT:'צאו ביציאה',MOTORWAY_EXIT_LEFT:'צאו ביציאה משמאל',MOTORWAY_EXIT_RIGHT:'צאו ביציאה מימין',TAKE_FERRY:'עלו למעבורת',ARRIVE:'הגעתם ליעד',ARRIVE_LEFT:'היעד משמאל',ARRIVE_RIGHT:'היעד מימין'};
+const TXT={KEEP_RIGHT:'היצמדו לימין',BEAR_RIGHT:'פנו קלות ימינה',TURN_RIGHT:'פנו ימינה',SHARP_RIGHT:'פנו חדה ימינה',KEEP_LEFT:'היצמדו לשמאל',BEAR_LEFT:'פנו קלות שמאלה',TURN_LEFT:'פנו שמאלה',SHARP_LEFT:'פנו חדה שמאלה',MAKE_UTURN:'בצעו פניית פרסה',TRY_MAKE_UTURN:'בצעו פניית פרסה כשאפשר',ENTER_MOTORWAY:'עלו לכביש המהיר',ENTER_FREEWAY:'עלו לכביש המהיר',ENTER_HIGHWAY:'עלו לכביש',ENTRANCE_RAMP:'עלו למחלף',TAKE_EXIT:'צאו ביציאה',MOTORWAY_EXIT_LEFT:'צאו ביציאה משמאל',MOTORWAY_EXIT_RIGHT:'צאו ביציאה מימין',TAKE_FERRY:'עלו למעבורת',WAYPOINT_LEFT:'העצירה משמאל',WAYPOINT_RIGHT:'העצירה מימין',WAYPOINT_REACHED:'הגעתם לעצירה',ARRIVE:'הגעתם ליעד',ARRIVE_LEFT:'היעד משמאל',ARRIVE_RIGHT:'היעד מימין'};
 const word=g=>g.m.startsWith('ROUNDABOUT')?(g.x?'בכיכר, יציאה '+g.x:'בכיכר, '+({ROUNDABOUT_RIGHT:'ימינה',ROUNDABOUT_LEFT:'שמאלה',ROUNDABOUT_BACK:'פרסה'}[g.m]||'ישר')):TXT[g.m]||'המשיכו ישר';
 const ang=m=>/UTURN|BACK/.test(m)?180:(/SHARP/.test(m)?130:/TURN|ROUNDABOUT/.test(m)?90:/KEEP|BEAR|EXIT/.test(m)?40:0)*(/LEFT/.test(m)?-1:/RIGHT|TAKE_EXIT/.test(m)?1:0);
 const speak=t=>{if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';speechSynthesis.speak(u)}catch(e){}};
 const timeAt=(r,m)=>{let a={at:0,t:0};for(const g of r.ins){if(g.at>=m){const s=g.at-a.at;return s>0?a.t+(g.t-a.t)*(m-a.at)/s:g.t}a=g}const s=r.len-a.at;return s>0?a.t+(r.t-a.t)*(m-a.at)/s:r.t};
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='nav')wake();poll()}});
-function begin(sim){gen++;routes=[routes[sel]];sel=0;idx=0;off=0;spoken={};last=Date.now();follow=true;busy=false;show('nav');wake();speak('יוצאים לדרך');clearInterval(simT);simT=null;
+function begin(sim){gen++;routes=[routes[sel]];sel=0;idx=0;off=0;spoken={};last=Date.now();follow=true;busy=false;show('nav');wake();rec=dest?.walk?null:{b:Date.now(),l:[],s:[],sim};lastP=null;speak('יוצאים לדרך');clearInterval(simT);simT=null;
  if(sim){simAt=0;const step=()=>{simAt+=Math.max(9,routes[0].len/180)*.5;const a=at(routes[0],simAt);drive(a.p,a.h,14)};simT=setInterval(step,500);say('נסיעת הדגמה, לא מיקום אמיתי')}else if(pos)drive(pos,head,0)}
 $('start').onclick=()=>begin(false);$('sim').onclick=()=>begin(true);
-function end(){gen++;const wasSim=simT;clearInterval(simT);simT=null;lock?.release?.();lock=null;show('idle');if(wasSim&&!pos)me?.remove();if(pos){me?.setLngLat(pos);map?.easeTo({center:pos,zoom:15,pitch:0,bearing:0})}}
+function end(){gen++;const wasSim=simT;clearInterval(simT);simT=null;lock?.release?.();lock=null;const t=rec;rec=null;show('idle');tiles();if(wasSim&&!pos)me?.remove();if(t&&t.s.length&&t.l.length>1){t.e=Date.now();put('trip',t);tiles();return trip(t)}if(pos){me?.setLngLat(pos);home()}}
 $('stop').onclick=()=>{window.speechSynthesis?.cancel();end()};
-function drive(p,h,sp){const r=routes[0];if(!r)return;let s=snap(r,p,idx-3,idx+80);if(s.d>60){const g=snap(r,p,0,1e9);if(g.d<s.d)s=g}
+const atSig=(r,n)=>{if(n.z||n.m.startsWith('ARRIVE'))return n.z;const p=at(r,n.at).p;return n.z=sigs.some(s=>dist(s,p)<38)};
+function drive(p,h,sp){const r=routes[0];if(!r)return;speed=sp;$('spd').firstChild.textContent=Math.round(sp*3.6);let s=snap(r,p,idx-3,idx+80);if(s.d>60){const g=snap(r,p,0,1e9);if(g.d<s.d)s=g}
  if(s.d>60){off++;if(off>=3&&!simT)again(true)}else{off=0;idx=s.i}
  const near=s.d<=60,b=near&&(h==null||sp<2)?s.b:h??s.b,q=near?s.q:p,rem=Math.max(0,r.len-s.at),left=Math.max(0,r.t-timeAt(r,s.at));
  me?.setLngLat(q).setRotation(b).addTo(map);
- if(follow&&map)map.easeTo({center:q,bearing:b,pitch:50,zoom:sp>22?15.3:16.6,offset:[0,map.getContainer().clientHeight*.2],duration:simT?500:900,easing:t=>t});
- $('arr').textContent='הגעה '+new Date(Date.now()+left*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});$('left').textContent=mins(left)+' · '+km(rem)+(r.delay>60?' · כולל פקקים':'');
- if(rem<30&&near){speak('הגעתם ליעד');end();say('הגעתם ליעד');return}
+ if(follow&&map)map.easeTo({center:q,bearing:flat?0:b,pitch:flat?0:62,zoom:sp>22?16:17.3,offset:land()?[pan()/2,innerHeight*.27]:[0,innerHeight/2-dockH()-70],duration:simT?500:950,easing:t=>t});
+ arrT=new Date(Date.now()+left*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});$('arr').textContent=arrT;$('left').textContent=mins(left)+' · '+km(rem);
+ if(rem<30&&near){speak('הגעתם ליעד');const w=dest.walk,sm=simT;end();if(w&&!sm){park=null;put('park',null)}else if(!sm)parkHere(false);tiles();say(w?'הגעתם לרכב':sm?'סוף ההדגמה':'הגעתם. שמרתי איפה חניתם.');return}
+ track(q);if(dest.via&&dist(q,dest.via[0])<60)delete dest.via;want(q);want(at(r,Math.min(r.len,s.at+900)).p);
  const n=r.ins.find(g=>g.at>s.at+8&&!SKIP.test(g.m));
- if(n){const d=n.at-s.at,w=word(n),arv=n.m.startsWith('ARRIVE');$('td').textContent=km(d);$('tt').textContent=w+(n.s&&!arv?' · '+n.s:'');$('arrow').innerHTML=arv?P.pin:'<g transform="rotate('+ang(n.m)+' 16 16)"><path d="M16 28V5M7 14l9-9 9 9"/></g>';
+ if(n){const d=n.at-s.at,w=(atSig(r,n)?'ברמזור, ':'')+word(n),n2=r.ins.find(g=>g.at>n.at+5&&!SKIP.test(g.m)),arv=n.m.startsWith('ARRIVE');$('td').textContent=km(d);$('nt').hidden=!(n2&&n2.at-n.at<300);$('nt').textContent=n2?'ואז '+word(n2):'';$('tt').textContent=w+(n.s&&!arv?' · '+n.s:'');$('arrow').innerHTML=arv?P.pin:'<g transform="rotate('+ang(n.m)+' 16 16)"><path d="M16 28V5M7 14l9-9 9 9"/></g>';
   const far=Math.max(250,sp*20),kf=n.at+'f',kn=n.at+'n';if(d<Math.max(50,sp*5)&&!spoken[kn]){spoken[kn]=spoken[kf]=1;speak(w)}else if(d<far&&!spoken[kf]){spoken[kf]=1;speak('בעוד '+(d<1000?Math.max(50,Math.round(d/50)*50)+' מטר':(d/1000).toFixed(1)+' קילומטר')+', '+w)}}
- else{$('td').textContent=km(rem);$('tt').textContent='המשיכו ישר';$('arrow').innerHTML='<path d="M16 28V5M7 14l9-9 9 9"/>'}
+ else{$('nt').hidden=true;$('td').textContent=km(rem);$('tt').textContent='המשיכו ישר';$('arrow').innerHTML='<path d="M16 28V5M7 14l9-9 9 9"/>'}
  if(!simT&&Date.now()-last>180000)again(false)}
 async function again(lost){if(busy||Date.now()-last<15000&&!(lost&&off===3)||!pos)return;busy=true;last=Date.now();const g=gen;if(lost)say('מחשב מסלול מחדש…');
- try{const r=(await calc(pos,dest.p,0))[0];if(g===gen&&mode==='nav'){routes=[r];sel=0;idx=0;off=0;spoken={};paint()}}catch(e){if(g===gen)say(e.message)}finally{if(g===gen)busy=false}}
+ try{const r=(await calc(pos,dest.p,0,{walk:dest.walk,via:dest.via}))[0];if(g===gen&&mode==='nav'){routes=[r];sel=0;idx=0;off=0;spoken={};paint()}}catch(e){if(g===gen)say(e.message)}finally{if(g===gen)busy=false}}
 let watch=null;
 function locate(){if(!navigator.geolocation)return say('הדפדפן לא תומך במיקום');if(watch!=null)navigator.geolocation.clearWatch(watch);let first=true;
  watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;pos=[c.longitude,c.latitude];const sp=c.speed||0;head=sp>2&&Number.isFinite(c.heading)?c.heading:null;
-  if(mode==='nav'){if(!simT&&c.accuracy<80)drive(pos,head,sp)}else{me?.setLngLat(pos).setRotation(head||0).addTo(map);if(first&&mode==='idle')map?.easeTo({center:pos,zoom:15})}first=false},
+  if(mode==='nav'){if(!simT&&c.accuracy<80)drive(pos,head,sp)}else{me?.setLngLat(pos).setRotation(head||0).addTo(map);if(first&&mode==='idle'){look();home();etaAll()}}first=false},
   e=>{if(e.code===1)say('צריך לאשר גישה למיקום בהגדרות הדפדפן')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
-$('loc').onclick=()=>{follow=true;if(mode==='nav')return;locate();if(pos)map?.easeTo({center:pos,zoom:15})};
+$('loc').onclick=()=>{follow=true;if(mode==='nav')return;locate();if(pos)home()};
 const snd=()=>{$('snd').innerHTML=svg(voice?P.on:P.off);$('snd').setAttribute('aria-pressed',voice)};$('snd').onclick=()=>{voice=!voice;put('voice',voice);snd();if(!voice)window.speechSynthesis?.cancel()};
 
 /* ---------- Spotify (PKCE, no secret) ---------- */
-const redir=location.origin+location.pathname,SC='user-read-playback-state user-modify-playback-state playlist-read-private';
+const redir=location.origin+location.pathname,SC='user-read-playback-state user-modify-playback-state playlist-read-private playlist-modify-private';
 let cid=get('sc',''),tok=get('tok',null),st=null,pt,refreshing=null;
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function login(){const v=b64(crypto.getRandomValues(new Uint8Array(48))),s=b64(crypto.getRandomValues(new Uint8Array(12)));put('pk',{v,s});
  const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:redir,scope:SC,state:s,code_challenge_method:'S256',code_challenge:c})}
-async function token(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:cid,...body})});if(!r.ok){if(r.status===400||r.status===401){tok=null;put('tok',null)}throw Error('צריך לחבר את ספוטיפיי מחדש')}const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000-60000};put('tok',tok)}
+async function token(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:cid,...body})});if(!r.ok){if(r.status===400||r.status===401){tok=null;put('tok',null)}throw Error('צריך לחבר את ספוטיפיי מחדש')}const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,s:j.scope||tok?.s,e:Date.now()+j.expires_in*1000-60000};put('tok',tok)}
 async function sp(m,path,body){if(!tok)throw Error('ספוטיפיי לא מחובר');if(Date.now()>tok.e){refreshing??=token({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>refreshing=null);await refreshing}
  const r=await fetch('https://api.spotify.com/v1'+path,{method:m,headers:{Authorization:'Bearer '+tok.a,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
  if(r.status===401){tok=null;put('tok',null);card();throw Error('צריך לחבר את ספוטיפיי מחדש')}if(r.status===429){const e=Error('ספוטיפיי ביקשה להמתין רגע');e.wait=(+r.headers.get('Retry-After')||30)*1000;throw e}
  if(r.status===404)throw Error('פותחים את ספוטיפיי, מנגנים שיר אחד וחוזרים');if(r.status===403)throw Error('ספוטיפיי לא אישרה את הפעולה');if(!r.ok)throw Error('ספוטיפיי לא ענתה');const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
-function card(){const i=st?.item,im=i?.album?.images||i?.images||[],u=(im[im.length-2]||im[0])?.url;$('ctl').hidden=!tok;$('cover').hidden=!u;if(u&&$('cover').src!==u)$('cover').src=u;
- $('s1').textContent=!tok?'חיבור ספוטיפיי':i?i.name:'בחירת מוזיקה';$('s2').textContent=!tok?'לוחצים כדי להתחבר':i?(i.artists?.map(a=>a.name).join(', ')||i.show?.name||''):'לוחצים לפלייליסטים שלי';$('pp').innerHTML=svg(st?.is_playing?P.pause:P.play)}
-async function poll(){clearTimeout(pt);if(!tok||document.hidden)return card();let w=20000;try{st=await sp('GET','/me/player');if(st?.is_playing&&st.item)w=Math.min(w,Math.max(1500,st.item.duration_ms-st.progress_ms+800))}catch(e){w=e.wait||30000}card();clearTimeout(pt);pt=setTimeout(poll,w)}
+let got=0,lastU='';
+const pc=()=>{},tint=()=>{};
+const pic=o=>{const im=o?.album?.images||o?.images||[];return(im.find(x=>x.width&&x.width<=320)||im[0])?.url};
+const who=i=>i?.artists?.map(a=>a.name).join(', ')||i?.show?.name||'';
+function card(){const i=st?.item,u=tok&&pic(i);$('ctl').hidden=!tok;for(const c of['cover','nc']){$(c).hidden=!u;if(u&&$(c).src!==u)$(c).src=u}$('note').style.display=u?'none':'';if(u!==lastU){lastU=u;u?tint(u):pc('#07396b')}
+ $('s1').textContent=!tok?'חיבור ספוטיפיי':i?i.name:'בחירת מוזיקה';$('s2').textContent=!tok?'לוחצים כדי להתחבר':i?who(i):'שירים, אמנים ופלייליסטים';$('n1').textContent=i?.name||'עוד לא מתנגן שיר';$('n2').textContent=who(i);
+ $('pp').innerHTML=$('pp2').innerHTML=svg(st?.is_playing?P.pause:P.play);$('sh').setAttribute('aria-pressed',!!st?.shuffle_state);$('rp').setAttribute('aria-pressed',!!st&&st.repeat_state!=='off'&&!!st.repeat_state);prog()}
+const nowMs=()=>st?.item?Math.min(st.item.duration_ms,(st.progress_ms||0)+(st.is_playing?Date.now()-got:0)):0;
+let sliding=false;const prog=()=>{const f=st?.item?nowMs()/st.item.duration_ms:0;$('bar').firstChild.style.width=f*100+'%';if(!sliding)$('sk').value=f*1000};setInterval(prog,1000);
+async function poll(){clearTimeout(pt);if(!tok||document.hidden)return card();let w=20000;try{st=await sp('GET','/me/player');got=Date.now();song1();if(st?.is_playing&&st.item)w=Math.min(w,Math.max(1500,st.item.duration_ms-st.progress_ms+800))}catch(e){w=e.wait||30000}card();clearTimeout(pt);pt=setTimeout(poll,w)}
 const cmd=async(m,p,b)=>{try{await sp(m,p,b);clearTimeout(pt);pt=setTimeout(poll,700)}catch(e){say(e.message)}};
-$('pp').onclick=()=>{const on=st?.is_playing;if(st){st.is_playing=!on;card()}cmd('PUT','/me/player/'+(on?'pause':'play')).then(()=>{})};
-$('nx').onclick=()=>cmd('POST','/me/player/next');$('pv').onclick=()=>cmd('POST','/me/player/previous');
-$('song').onclick=async()=>{if(mode==='nav')return;if(!tok)return cid?login():settings();const b=$('pls');b.textContent='טוען…';$('dp').showModal();
- try{const j=await sp('GET','/me/playlists?limit=30');b.textContent=j.items?.length?'':'אין פלייליסטים בחשבון';for(const x of(j.items||[]).filter(Boolean)){const d=document.createElement('div');d.className='res';const g=document.createElement('button');g.className='goo';const t=document.createElement('b');t.textContent=x.name;g.append(t);g.onclick=()=>{$('dp').close();playList(x.uri)};d.append(g);b.append(d)}}catch(e){b.textContent=e.message}};
-async function playList(uri){try{let q='';if(!st?.device){const d=(await sp('GET','/me/player/devices'))?.devices||[],x=d.find(y=>y.type==='Smartphone')||d[0];if(!x?.id)throw Error('פותחים את ספוטיפיי, מנגנים שיר אחד וחוזרים');q='?device_id='+encodeURIComponent(x.id)}await cmd('PUT','/me/player/play'+q,{context_uri:uri})}catch(e){say(e.message)}}
+const toggle=()=>{const on=st?.is_playing;if(st){st.progress_ms=nowMs();got=Date.now();st.is_playing=!on;card()}cmd('PUT','/me/player/'+(on?'pause':'play'))};
+const nxt=()=>cmd('POST','/me/player/next'),prv=()=>cmd('POST','/me/player/previous');
+$('pp').onclick=$('pp2').onclick=toggle;$('nx').onclick=$('nx2').onclick=nxt;$('pv').onclick=$('pv2').onclick=prv;
+$('sh').onclick=()=>{if(!st)return;st.shuffle_state=!st.shuffle_state;card();cmd('PUT','/me/player/shuffle?state='+st.shuffle_state)};
+$('rp').onclick=()=>{if(!st)return;st.repeat_state=st.repeat_state==='off'||!st.repeat_state?'context':'off';card();cmd('PUT','/me/player/repeat?state='+st.repeat_state)};
+$('sk').oninput=()=>sliding=true;$('sk').onchange=()=>{sliding=false;if(!st?.item)return;st.progress_ms=Math.round($('sk').value/1000*st.item.duration_ms);got=Date.now();cmd('PUT','/me/player/seek?position_ms='+st.progress_ms)};
+let sx=null,swiped=false;$('player').addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});$('player').addEventListener('pointerup',e=>{if(sx!=null&&tok&&Math.abs(e.clientX-sx)>60){swiped=true;e.clientX<sx?nxt():prv()}sx=null});
+const row=(x,f)=>{const e=document.createElement(f?'button':'div');e.className='tr';const u=pic(x);if(u){const m=new Image();m.alt='';m.src=u;e.append(m)}const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=x.name;s.textContent=who(x);d.append(b,s);e.append(d);if(f)e.onclick=f;return e};
+async function play(body){let q='';if(!st?.device){const d=(await sp('GET','/me/player/devices'))?.devices||[],x=d.find(y=>y.type==='Smartphone')||d[0];if(!x?.id)throw Error('פותחים את ספוטיפיי, מנגנים שיר אחד וחוזרים');q='?device_id='+encodeURIComponent(x.id)}await cmd('PUT','/me/player/play'+q,body)}
+const go=b=>{$('dp').close();play(b).catch(e=>say(e.message))};
+async function music(){if(swiped)return;if(!tok)return mode==='nav'?0:cid?login():settings();if(mode==='nav'&&!simT&&speed>2)return say('בחירת שירים נפתחת כשעומדים. בנסיעה: נגן, עצור ודילוג.');
+ $('sr').textContent='';$('sq').value='';$('dp').showModal();$('dp').scrollTop=0;
+ sp('GET','/me/player/queue').then(j=>{const q=(j?.queue||[]).slice(0,4);$('qh').hidden=!q.length;$('qu').textContent='';q.forEach(x=>$('qu').append(row(x)))}).catch(()=>$('qh').hidden=true);
+ const b=$('pls');if(b.childElementCount)return;b.textContent='טוען…';try{const j=await sp('GET','/me/playlists?limit=30');b.textContent=j?.items?.length?'':'אין פלייליסטים בחשבון';for(const x of(j?.items||[]).filter(Boolean)){const e=document.createElement('button'),u=x.images?.[0]?.url,m=document.createElement(u?'img':'i'),s=document.createElement('span');if(u){m.src=u;m.alt='';m.loading='lazy'}s.textContent=x.name;e.append(m,s);e.onclick=()=>go({context_uri:x.uri});b.append(e)}}catch(e){b.textContent=e.message}}
+$('song').onclick=$('cb').onclick=music;
+$('sf').onsubmit=async e=>{e.preventDefault();const q=$('sq').value.trim(),b=$('sr');if(!q)return;$('sq').blur();b.textContent='מחפש…';try{const t=((await sp('GET','/search?type=track&limit=8&q='+encodeURIComponent(q)))?.tracks?.items||[]).filter(Boolean);b.textContent=t.length?'':'לא נמצאו שירים';t.forEach((x,i)=>b.append(row(x,()=>go({uris:t.slice(i).map(y=>y.uri)}))))}catch(x){b.textContent=x.message}};
 async function boot(){const u=new URLSearchParams(location.search),c=u.get('code'),er=u.get('error');if(c||er){const k=get('pk',null);put('pk',null);history.replaceState(null,'',redir);
-  if(er)say('החיבור לספוטיפיי בוטל');else if(k&&k.s===u.get('state'))try{await token({grant_type:'authorization_code',code:c,redirect_uri:redir,code_verifier:k.v});say('ספוטיפיי מחובר')}catch(e){say(e.message)}}poll()}
+  if(er)say('החיבור לספוטיפיי בוטל');else if(k&&k.s===u.get('state'))try{await token({grant_type:'authorization_code',code:c,redirect_uri:redir,code_verifier:k.v});say('ספוטיפיי מחובר');if(get('back','')==='trip'){put('back',null);trip(get('trip',null))}}catch(e){say(e.message)}}poll()}
 
 /* ---------- settings ---------- */
-function settings(){$('tk').value=key;$('sc').value=cid;$('ru').textContent=redir;$('con').textContent=tok?'חיבור מחדש':'חיבור ספוטיפיי';$('ds').showModal()}
-const keep=()=>{key=$('tk').value.trim();const n=$('sc').value.trim();if(n!==cid){tok=null;st=null;put('tok',null)}cid=n;put('tk',key);put('sc',cid);card()};
+function settings(){$('th').value=theme;$('tk').value=key;$('sc').value=cid;$('ru').textContent=redir;$('con').textContent=tok?'חיבור מחדש':'חיבור ספוטיפיי';$('ds').showModal()}
+const keep=()=>{theme=$('th').value;put('theme',theme);look();key=$('tk').value.trim();const n=$('sc').value.trim();if(n!==cid){tok=null;st=null;put('tok',null)}cid=n;put('tk',key);put('sc',cid);card()};
 $('set').onclick=settings;$('ok').onclick=()=>{keep();$('ds').close();if(key&&!pos)locate()};$('con').onclick=()=>{keep();if(!cid)return $('sc').focus();login()};$('x1').onclick=()=>$('ds').close();$('x2').onclick=()=>$('dp').close();
 
-tiles();snd();card();show('idle');boot();if(key)locate();else settings();
+$('dim').onclick=()=>{flat=!flat;put('flat',flat);dim();if(mode!=='nav')map?.easeTo({pitch:flat?0:58,bearing:flat?0:-18,duration:900})};dim();
+initMap();tiles();snd();card();show('idle');boot();if(key)locate();else settings();
 }</script></body></html>
